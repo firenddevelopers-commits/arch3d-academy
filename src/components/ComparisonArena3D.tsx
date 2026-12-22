@@ -2,14 +2,20 @@ import { ExternalLink, Pause, Play, Plus, RotateCcw, Trash2, Zap } from 'lucide-
 import { useCallback, useState } from 'react'
 import { ALL_ARCHITECTURES, ARCHITECTURES_BY_ID, LAYER_META } from '../data'
 import { COMPARISON_PRESETS } from '../data/comparisons'
+import type { ThemeMode } from '../data/types'
 import { Viewport3D } from './Viewport3D'
 
 interface ComparisonArena3DProps {
   initialArchIds?: string[]
+  theme?: ThemeMode
   onOpenLesson: (archId: string) => void
 }
 
-export function ComparisonArena3D({ initialArchIds, onOpenLesson }: ComparisonArena3DProps) {
+export function ComparisonArena3D({
+  initialArchIds,
+  theme = 'light',
+  onOpenLesson,
+}: ComparisonArena3DProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>(
     initialArchIds && initialArchIds.length >= 2 ? initialArchIds.slice(0, 3) : ['rest', 'grpc', 'json-rpc']
   )
@@ -220,8 +226,10 @@ export function ComparisonArena3D({ initialArchIds, onOpenLesson }: ComparisonAr
                 architecture={arch}
                 activeStep={curStep}
                 activeStepIndex={curStepIdx}
+                priorSteps={steps.slice(0, curStepIdx)}
                 isPlaying={isPlaying}
                 speed={speed}
+                theme={theme}
                 selectedNodeId={null}
                 compact
                 onStepComplete={(doneIdx) => handleStepComplete(arch.id, doneIdx, steps.length)}

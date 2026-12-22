@@ -1,5 +1,9 @@
 export type ArchitectureLayer = 'ui' | 'api' | 'system'
 
+export type LearningDepth = 'beginner' | 'university' | 'advanced'
+
+export type ThemeMode = 'light' | 'dark'
+
 export type NodeShape =
   | 'client'
   | 'ui'
@@ -85,10 +89,38 @@ export interface AnatomyPart {
 export interface QuizQuestion {
   id: string
   archId: string
+  category?: 'concept' | 'trace' | 'scenario'
   question: string
   options: string[]
   correctIndex: number
+  /** Explanation tailored specifically for every single option index (0..3) */
+  optionExplanations?: string[]
   explanation: string
+}
+
+export interface MiniAppConfig {
+  appTitle: string
+  idlePrompt: string
+  happyButtonLabel: string
+  errorButtonLabel: string
+  advancedButtonLabel: string
+  inFlightText: string
+  happyResultTitle: string
+  happyResultDetail: string
+  errorResultTitle: string
+  errorResultDetail: string
+  advancedResultTitle: string
+  advancedResultDetail: string
+}
+
+export interface PedagogyDef {
+  analogyTitle: string
+  analogyShort: string
+  analogyStory: string
+  problemBefore: string
+  oneLineTakeaway: string
+  commonMisconceptions: { myth: string; reality: string }[]
+  miniApp: MiniAppConfig
 }
 
 export interface BenchmarkProfile {

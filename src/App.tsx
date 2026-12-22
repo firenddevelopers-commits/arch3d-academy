@@ -1,29 +1,61 @@
 import {
+  BookOpen,
   Box,
   CheckCircle2,
   Compass,
+  FileText,
   GitCompare,
   GraduationCap,
   Menu,
+  Moon,
   Search,
+  Sun,
   X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ComparisonArena3D } from './components/ComparisonArena3D'
 import { DecisionWizard } from './components/DecisionWizard'
+import { FoundationsLesson } from './components/FoundationsLesson'
 import { LessonWorkspace } from './components/LessonWorkspace'
 import { QuizCenter } from './components/QuizCenter'
-import { ALL_ARCHITECTURES, ARCHITECTURES_BY_ID, LAYER_META, type ArchitectureLayer } from './data'
+import { StudySheetAndCert } from './components/StudySheetAndCert'
+import {
+  ALL_ARCHITECTURES,
+  ARCHITECTURES_BY_ID,
+  LAYER_META,
+  type ArchitectureLayer,
+  type LearningDepth,
+  type ThemeMode,
+} from './data'
+import { ALL_QUIZZES } from './data/quizzes'
 import { useProgress } from './hooks/useProgress'
 
-type AppMode = 'explore' | 'arena' | 'wizard' | 'quiz'
+type AppMode = 'explore' | 'arena' | 'wizard' | 'quiz' | 'study'
 
 export function App() {
   const [mode, setMode] = useState<AppMode>('explore')
-  const [selectedArchId, setSelectedArchId] = useState<string>('mvp')
+  // Start fresh university students at Lesson 00 ("foundations") for maximum clarity!
+  const [selectedLessonId, setSelectedLessonId] = useState<string>('foundations')
+  const [depth, setDepth] = useState<LearningDepth>('beginner')
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return window.localStorage.getItem('arch3d_theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
   const [arenaSeedIds, setArenaSeedIds] = useState<string[] | undefined>(undefined)
   const [searchQuery, setSearchQuery] = useState('')
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      window.localStorage.setItem('arch3d_theme', theme)
+    } catch {
+      // Ignore storage error
+    }
+  }, [theme])
 
   const {
     progress,
@@ -34,7 +66,10 @@ export function App() {
     resetProgress,
   } = useProgress()
 
-  const activeArch = ARCHITECTURES_BY_ID[selectedArchId] ?? ALL_ARCHITECTURES[0]
+  const activeArch = ARCHITECTURES_BY_ID[selectedLessonId] ?? null
+  const lessonNumber = activeArch
+    ? ALL_ARCHITECTURES.findIndex((a) => a.id === activeArch.id) + 1
+    : 0
   const masteryPct = Math.round((progress.masteredArchIds.length / ALL_ARCHITECTURES.length) * 100)
 
   const filteredByLayer = useMemo(() => {
@@ -54,11 +89,14 @@ export function App() {
     }))
   }, [searchQuery])
 
-  const openLesson = (archId: string) => {
-    setSelectedArchId(archId)
-    markVisited(archId)
+  const openLesson = (targetId: string) => {
+    setSelectedLessonId(targetId)
+    if (targetId !== 'foundations') {
+      markVisited(targetId)
+    }
     setMode('explore')
     setMobileSidebarOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const openComparisonFor = (archId: string) => {
@@ -89,11 +127,11 @@ export function App() {
             {mobileSidebarOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
           <div className="brand-mark" aria-hidden="true">
-            <Box size={20} />
+            <Box size={19} />
           </div>
           <div className="brand-titles">
             <span className="brand-name">مختبر المعماريات 3D</span>
-            <span className="brand-sub">Arch3D Lab · 15 Architectures</span>
+            <span className="brand-sub">Arch3D Lab · دليل جامعي تفاعلي</span>
           </div>
         </div>
 
@@ -104,8 +142,8 @@ export function App() {
             onClick={() => setMode('explore')}
             id="nav-explore"
           >
-            <Box size={15} />
-            <span>استكشاف 3D</span>
+            <BookOpen size={15} />
+            <span>المسار التعليمي</span>
           </button>
           <button
             type="button"
@@ -132,18 +170,40 @@ export function App() {
             id="nav-quiz"
           >
             <GraduationCap size={15} />
-            <span>الاختبارات</span>
+            <span>الاختبارات ({ALL_QUIZZES.length})</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-tab ${mode === 'study' ? 'active' : ''}`}
+            onClick={() => setMode('study')}
+            id="nav-study"
+          >
+            <FileText size={15} />
+            <span>ملخص وشهادة</span>
           </button>
         </nav>
 
-        <div className="topbar-progress" title="نسبة إتقان المعماريات">
-          <span style={{ color: 'var(--text-muted)' }}>الإتقان</span>
-          <div className="progress-ring-bar">
-            <div className="progress-ring-fill" style={{ width: `${masteryPct}%` }} />
+        <div className="topbar-right">
+          <button
+            type="button"
+            className="btn btn-icon"
+            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            title={theme === 'light' ? 'التبديل للوضع الليلي الهادئ' : 'التبديل للوضع النهاري الورقي'}
+            aria-label="تبديل المظهر"
+            id="theme-toggle-btn"
+          >
+            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
+
+          <div className="topbar-progress" title="نسبة إتقان المعماريات">
+            <span style={{ color: 'var(--text-muted)' }}>الإتقان</span>
+            <div className="progress-ring-bar">
+              <div className="progress-ring-fill" style={{ width: `${masteryPct}%` }} />
+            </div>
+            <span className="mono" style={{ fontWeight: 700 }}>
+              {progress.masteredArchIds.length}/{ALL_ARCHITECTURES.length}
+            </span>
           </div>
-          <span className="mono" style={{ fontWeight: 600 }}>
-            {progress.masteredArchIds.length}/{ALL_ARCHITECTURES.length}
-          </span>
         </div>
       </header>
 
@@ -157,8 +217,8 @@ export function App() {
           />
         )}
 
-        {/* RTL Architecture Catalog Sidebar */}
-        <aside className={`sidebar ${mobileSidebarOpen ? 'open' : ''}`} aria-label="دليل المعماريات">
+        {/* Numbered Learning Path Sidebar (00 -> 15) */}
+        <aside className={`sidebar ${mobileSidebarOpen ? 'open' : ''}`} aria-label="خريطة المسار التعليمي">
           <div className="sidebar-search-wrap">
             <div className="search-input-box">
               <Search size={15} color="var(--text-dim)" />
@@ -173,6 +233,28 @@ export function App() {
           </div>
 
           <div className="sidebar-list">
+            {/* Lesson 00 Foundations */}
+            <div>
+              <div className="layer-group-header">
+                <span>البداية الموصى بها</span>
+                <span className="mono">00</span>
+              </div>
+              <button
+                type="button"
+                className={`arch-nav-item ${
+                  mode === 'explore' && selectedLessonId === 'foundations' ? 'active' : ''
+                }`}
+                onClick={() => openLesson('foundations')}
+                id="arch-link-foundations"
+              >
+                <span className="lesson-num-pill">00</span>
+                <div className="arch-nav-info">
+                  <span className="arch-nav-title">البداية من الصفر</span>
+                  <span className="arch-nav-sub">السيرفر، الطلب، وخريطة الطبقات</span>
+                </div>
+              </button>
+            </div>
+
             {filteredByLayer.map(({ layer, meta, items }) =>
               items.length > 0 ? (
                 <div key={layer}>
@@ -185,7 +267,8 @@ export function App() {
                   </div>
                   <div className="layer-items">
                     {items.map((arch) => {
-                      const isActive = mode === 'explore' && arch.id === activeArch.id
+                      const num = ALL_ARCHITECTURES.findIndex((a) => a.id === arch.id) + 1
+                      const isActive = mode === 'explore' && arch.id === selectedLessonId
                       const mastered = progress.masteredArchIds.includes(arch.id)
                       return (
                         <button
@@ -195,6 +278,7 @@ export function App() {
                           onClick={() => openLesson(arch.id)}
                           id={`arch-link-${arch.id}`}
                         >
+                          <span className="lesson-num-pill">{String(num).padStart(2, '0')}</span>
                           <div className="arch-nav-info">
                             <span className="arch-nav-title">
                               <span className="mono">{arch.name}</span>
@@ -212,24 +296,33 @@ export function App() {
           </div>
         </aside>
 
-        {/* Main Active Workspace */}
+        {/* Main Workspace */}
         <main className="main-content">
-          {mode === 'explore' && (
-            <LessonWorkspace
-              architecture={activeArch}
-              isMastered={progress.masteredArchIds.includes(activeArch.id)}
-              solvedQuizIds={progress.solvedQuizIds}
-              onToggleMastered={toggleMastered}
-              onRecordQuizSolved={recordQuizSolved}
-              onScenarioTested={incrementScenarioTested}
-              onOpenComparison={openComparisonFor}
-            />
-          )}
+          {mode === 'explore' &&
+            (selectedLessonId === 'foundations' || !activeArch ? (
+              <FoundationsLesson onStartPath={openLesson} />
+            ) : (
+              <LessonWorkspace
+                architecture={activeArch}
+                lessonNumber={lessonNumber}
+                depth={depth}
+                theme={theme}
+                isMastered={progress.masteredArchIds.includes(activeArch.id)}
+                solvedQuizIds={progress.solvedQuizIds}
+                onChangeDepth={setDepth}
+                onToggleMastered={toggleMastered}
+                onRecordQuizSolved={recordQuizSolved}
+                onScenarioTested={incrementScenarioTested}
+                onOpenComparison={openComparisonFor}
+                onNavigateLesson={openLesson}
+              />
+            ))}
 
           {mode === 'arena' && (
             <ComparisonArena3D
               key={arenaSeedIds?.join(',') ?? 'default-arena'}
               initialArchIds={arenaSeedIds}
+              theme={theme}
               onOpenLesson={openLesson}
             />
           )}
@@ -251,6 +344,10 @@ export function App() {
               onResetProgress={resetProgress}
               onOpenLesson={openLesson}
             />
+          )}
+
+          {mode === 'study' && (
+            <StudySheetAndCert progress={progress} onOpenLesson={openLesson} />
           )}
         </main>
       </div>

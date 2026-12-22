@@ -1,8 +1,9 @@
 import { Award, CheckCircle2, RotateCcw, Trophy } from 'lucide-react'
-import { useState } from 'react'
-import { ALL_ARCHITECTURES, LAYER_META } from '../data'
-import { ALL_QUIZZES } from '../data/quizzes'
+import { useMemo, useState } from 'react'
+import { ALL_ARCHITECTURES, ARCHITECTURES_BY_ID, LAYER_META } from '../data'
+import { ALL_QUIZZES, UNIVERSITY_EXAM_SCENARIOS } from '../data/quizzes'
 import type { ProgressState } from '../hooks/useProgress'
+import { QuestionCard } from './QuestionCard'
 
 interface QuizCenterProps {
   progress: ProgressState
@@ -11,39 +12,40 @@ interface QuizCenterProps {
   onOpenLesson: (archId: string) => void
 }
 
+type QuizFilter = 'all' | 'exam' | 'ui' | 'api' | 'system'
+
 export function QuizCenter({
   progress,
   onRecordQuizSolved,
   onResetProgress,
   onOpenLesson,
 }: QuizCenterProps) {
+  const [filter, setFilter] = useState<QuizFilter>('exam')
   const [questionIdx, setQuestionIdx] = useState(0)
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null)
 
-  const currentQ = ALL_QUIZZES[questionIdx] ?? ALL_QUIZZES[0]
+  const filteredPool = useMemo(() => {
+    if (filter === 'exam') return UNIVERSITY_EXAM_SCENARIOS
+    if (filter === 'all') return ALL_QUIZZES
+    return ALL_QUIZZES.filter((q) => ARCHITECTURES_BY_ID[q.archId]?.layer === filter)
+  }, [filter])
+
+  const currentQ = filteredPool[questionIdx] ?? filteredPool[0] ?? ALL_QUIZZES[0]
   const masteryPct = Math.round((progress.masteredArchIds.length / ALL_ARCHITECTURES.length) * 100)
   const quizPct = Math.round((progress.solvedQuizIds.length / ALL_QUIZZES.length) * 100)
 
-  const handleSelectOption = (idx: number) => {
-    setSelectedIdx(idx)
-    if (idx === currentQ.correctIndex) {
-      onRecordQuizSolved(currentQ.id, currentQ.archId)
-    }
-  }
-
-  const nextQuestion = () => {
-    setSelectedIdx(null)
-    setQuestionIdx((i) => (i + 1) % ALL_QUIZZES.length)
+  const changeFilter = (next: QuizFilter) => {
+    setFilter(next)
+    setQuestionIdx(0)
   }
 
   return (
-    <section className="quiz-shell" aria-label="مركز الاختبارات وتتبع التقدم">
+    <section className="quiz-shell" aria-label="مركز الاختبارات الجامعية وتتبع التقدم">
       <div className="lesson-header">
         <div>
-          <h1 className="lesson-title">مركز الاختبارات وسيناريوهات الواقع العملي</h1>
+          <h1 className="lesson-title">مركز الاختبارات الجامعية ({ALL_QUIZZES.length} سؤالاً)</h1>
           <p className="lesson-summary">
-            اختبر فهمك للمعماريات الـ 15 عبر سيناريوهات هندسية حقيقية، وتابع نسبة إتقانك
-            المحفوظة تلقائياً في متصفحك.
+            تُخلط الخيارات عشوائياً في كل محاولة لمنع التخمين، مع شرح مخصص لكل خيار (لماذا الصحيح
+            صحيح ولماذا الخاطئ خاطئ تحديداً) لرفع استيعابك إلى 100%.
           </p>
         </div>
         <button type="button" className="btn btn-sm" onClick={onResetProgress}>
@@ -53,15 +55,15 @@ export function QuizCenter({
       </div>
 
       {/* Progress Summary Strip */}
-      <div className="recommendation-grid" style={{ marginTop: 0, marginBottom: 20 }}>
+      <div className="recommendation-grid" style={{ marginTop: 0, marginBottom: 18 }}>
         <div className="info-block">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--accent-primary)' }}>
             <Trophy size={18} />
             <strong>إتقان المعماريات</strong>
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: 6 }} className="mono">
+          <div style={{ fontSize: '1.55rem', fontWeight: 700, marginTop: 6 }} className="mono">
             {progress.masteredArchIds.length} / {ALL_ARCHITECTURES.length}{' '}
-            <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>({masteryPct}%)</span>
+            <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>({masteryPct}%)</span>
           </div>
         </div>
 
@@ -70,102 +72,81 @@ export function QuizCenter({
             <CheckCircle2 size={18} />
             <strong>الأسئلة المجابة بدقة</strong>
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: 6 }} className="mono">
+          <div style={{ fontSize: '1.55rem', fontWeight: 700, marginTop: 6 }} className="mono">
             {progress.solvedQuizIds.length} / {ALL_QUIZZES.length}{' '}
-            <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>({quizPct}%)</span>
+            <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>({quizPct}%)</span>
           </div>
         </div>
 
         <div className="info-block">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--status-warning)' }}>
             <Award size={18} />
-            <strong>سيناريوهات 3D مجربة</strong>
+            <strong>تجارب 3D منجَزة</strong>
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: 6 }} className="mono">
+          <div style={{ fontSize: '1.55rem', fontWeight: 700, marginTop: 6 }} className="mono">
             {progress.scenariosTested + progress.visitedArchIds.length}
           </div>
         </div>
       </div>
 
-      {/* Active Quiz Card */}
+      {/* Filter Pills */}
+      <div className="arena-presets">
+        {[
+          { id: 'exam' as const, label: `سيناريوهات جامعية (${UNIVERSITY_EXAM_SCENARIOS.length})` },
+          { id: 'all' as const, label: `كل الأسئلة (${ALL_QUIZZES.length})` },
+          { id: 'ui' as const, label: 'الواجهات والكود' },
+          { id: 'api' as const, label: 'التواصل والـ APIs' },
+          { id: 'system' as const, label: 'النظام الكلي' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`scenario-btn ${filter === item.id ? 'active' : ''}`}
+            onClick={() => changeFilter(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Active Shuffled Question Card */}
       <div className="quiz-card" style={{ marginBottom: 22 }}>
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 10,
-            flexWrap: 'wrap',
             marginBottom: 14,
+            flexWrap: 'wrap',
+            gap: 8,
           }}
         >
-          <span className="tag-chip mono">
-            سؤال {questionIdx + 1} / {ALL_QUIZZES.length}
+          <span className="step-counter">
+            {questionIdx + 1} / {filteredPool.length}
           </span>
-          {progress.solvedQuizIds.includes(currentQ.id) && (
-            <span className="tag-chip" style={{ color: 'var(--status-success)' }}>
-              تمت الإجابة عليه مسبقاً
-            </span>
-          )}
-        </div>
-
-        <h2 style={{ margin: '0 0 14px', fontSize: '1.15rem', lineHeight: 1.6 }}>
-          {currentQ.question}
-        </h2>
-
-        <div className="options-grid" style={{ gridTemplateColumns: '1fr' }}>
-          {currentQ.options.map((opt, idx) => {
-            const answered = selectedIdx !== null
-            let cls = 'choice-card'
-            if (answered && idx === currentQ.correctIndex) cls += ' correct'
-            else if (answered && idx === selectedIdx && idx !== currentQ.correctIndex)
-              cls += ' incorrect'
-
-            return (
-              <button
-                key={opt}
-                type="button"
-                className={cls}
-                onClick={() => handleSelectOption(idx)}
-              >
-                <strong>{opt}</strong>
-              </button>
-            )
-          })}
-        </div>
-
-        {selectedIdx !== null && (
-          <div
-            className="info-block"
-            style={{
-              marginBottom: 14,
-              borderColor:
-                selectedIdx === currentQ.correctIndex
-                  ? 'var(--status-success)'
-                  : 'var(--status-danger)',
-            }}
-          >
-            <strong>
-              {selectedIdx === currentQ.correctIndex
-                ? 'أحسنت! إجابة هندسية صحيحة.'
-                : 'ليست الأدق — إليك التفسير الهندسي:'}
-            </strong>
-            <p style={{ marginTop: 6 }}>{currentQ.explanation}</p>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => onOpenLesson(currentQ.archId)}
+            >
+              راجع درس هذه المعمارية في الـ 3D
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setQuestionIdx((i) => (i + 1) % filteredPool.length)}
+            >
+              السؤال التالي ←
+            </button>
           </div>
-        )}
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => onOpenLesson(currentQ.archId)}
-          >
-            راجع درس هذه المعمارية في الـ 3D
-          </button>
-          <button type="button" className="btn btn-primary" onClick={nextQuestion}>
-            السؤال التالي
-          </button>
         </div>
+
+        <QuestionCard
+          question={currentQ}
+          isAlreadySolved={progress.solvedQuizIds.includes(currentQ.id)}
+          onSolved={onRecordQuizSolved}
+        />
       </div>
 
       {/* Per-Layer Progress Checklist */}
@@ -188,7 +169,7 @@ export function QuizCenter({
                       onClick={() => onOpenLesson(a.id)}
                       style={{
                         background: 'var(--bg-surface-1)',
-                        borderColor: done ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-subtle)',
+                        borderColor: done ? 'rgba(21, 128, 61, 0.35)' : 'var(--border-subtle)',
                       }}
                     >
                       <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{a.name}</span>

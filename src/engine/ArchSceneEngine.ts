@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import type { ArchitectureDef, Edge3DDef, SimulationStep } from '../data/types'
+import type { ArchitectureDef, Edge3DDef, SimulationStep, ThemeMode } from '../data/types'
 import { createPacketLabelSprite } from './labelSprites'
 import { buildArchNode3D, buildPacketMesh, type BuiltNode3D } from './nodeGeometries'
 
@@ -28,6 +28,7 @@ export class ArchSceneEngine {
   private raycaster = new THREE.Raycaster()
   private pointer = new THREE.Vector2()
 
+  private envGroup = new THREE.Group()
   private archGroup = new THREE.Group()
   private packetGroup = new THREE.Group()
   private trailMeshes: THREE.Mesh[] = []
@@ -37,12 +38,15 @@ export class ArchSceneEngine {
   private currentArch: ArchitectureDef | null = null
   private currentStep: SimulationStep | null = null
   private currentStepIndex = 0
+  private completedEdgeKeys = new Set<string>()
   private activeCurve: THREE.CatmullRomCurve3 | null = null
   private activePacketObj: THREE.Group | null = null
+  private theme: ThemeMode = 'light'
 
   private isPlaying = true
   private speed = 1
   private stepProgress = 0
+  private stepDelivered = false
   private selectedNodeId: string | null = null
   private hoveredNodeId: string | null = null
   private targetCameraPos: THREE.Vector3 | null = null
@@ -55,13 +59,12 @@ export class ArchSceneEngine {
   private callbacks: ArchSceneCallbacks
   private resizeObserver: ResizeObserver
 
-  constructor(container: HTMLElement, callbacks: ArchSceneCallbacks = {}) {
+  constructor(container: HTMLElement, callbacks: ArchSceneCallbacks = {}, theme: ThemeMode = 'light') {
     this.container = container
     this.callbacks = callbacks
+    this.theme = theme
 
     this.scene = new THREE.Scene()
-    this.scene.background = new THREE.Color('#050912')
-    this.scene.fog = new THREE.FogExp2('#050912', 0.026)
 
     const width = Math.max(container.clientWidth, 300)
     const height = Math.max(container.clientHeight, 240)
@@ -76,7 +79,7 @@ export class ArchSceneEngine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.setSize(width, height)
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.15
+    this.renderer.toneMappingExposure = 1.05
     container.appendChild(this.renderer.domElement)
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
@@ -87,9 +90,10 @@ export class ArchSceneEngine {
     this.controls.maxPolarAngle = Math.PI / 2 - 0.06
     this.controls.target.set(0, 0.3, 0)
 
-    this.setupLightingAndBlueprint()
+    this.scene.add(this.envGroup)
     this.scene.add(this.archGroup)
     this.scene.add(this.packetGroup)
+    this.applyEnvironmentTheme(theme)
 
     this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown)
     this.renderer.domElement.addEventListener('pointermove', this.handlePointerMove)
@@ -101,42 +105,68 @@ export class ArchSceneEngine {
     this.animate(this.lastTime)
   }
 
-  private setupLightingAndBlueprint() {
-    const hemi = new THREE.HemisphereLight('#7dd3fc', '#0b1120', 0.9)
-    this.scene.add(hemi)
+  private applyEnvironmentTheme(theme: ThemeMode) {
+    this.clearGroup(this.envGroup)
+    const bgHex = theme === 'light' ? '#f2efe9' : '#181715'
+    this.scene.background = new THREE.Color(bgHex)
+    this.scene.fog = new THREE.FogExp2(bgHex, 0.018)
 
-    const keyLight = new THREE.DirectionalLight('#f8fafc', 1.35)
-    keyLight.position.set(6, 12, 8)
-    this.scene.add(keyLight)
+    if (theme === 'light') {
+      // Soft natural architectural studio lighting
+      const hemi = new THREE.HemisphereLight('#ffffff', '#d9d0c1', 1.25)
+      this.envGroup.add(hemi)
+      const key = new THREE.DirectionalLight('#fffbf2', 1.15)
+      key.position.set(7, 14, 9)
+      this.envGroup.add(key)
+      const fill = new THREE.DirectionalLight('#dbeafe', 0.55)
+      fill.position.set(-8, 6, -6)
+      this.envGroup.add(fill)
 
-    const cyanRim = new THREE.PointLight('#38bdf8', 2.2, 30)
-    cyanRim.position.set(-7, 5, -5)
-    this.scene.add(cyanRim)
+      const grid = new THREE.GridHelper(28, 28, '#cfc6b6', '#e4ddd0')
+      grid.position.y = -1.65
+      ;(grid.material as THREE.Material).transparent = true
+      ;(grid.material as THREE.Material).opacity = 0.7
+      this.envGroup.add(grid)
 
-    const amberFill = new THREE.PointLight('#f59e0b', 1.4, 28)
-    amberFill.position.set(7, 4, 6)
-    this.scene.add(amberFill)
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(6.6, 6.66, 72),
+        new THREE.MeshBasicMaterial({ color: '#c4b9a6', transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+      )
+      ring.rotation.x = -Math.PI / 2
+      ring.position.y = -1.64
+      this.envGroup.add(ring)
+    } else {
+      // Calm warm dark studio (zero neon)
+      const hemi = new THREE.HemisphereLight('#e5ddd0', '#181715', 0.95)
+      this.envGroup.add(hemi)
+      const key = new THREE.DirectionalLight('#fff8eb', 1.2)
+      key.position.set(6, 12, 8)
+      this.envGroup.add(key)
+      const rim = new THREE.PointLight('#93c5fd', 1.4, 28)
+      rim.position.set(-7, 5, -5)
+      this.envGroup.add(rim)
 
-    // Architectural Blueprint 3D Floor Grid
-    const grid = new THREE.GridHelper(28, 28, '#1e3a5f', '#0d192c')
-    grid.position.y = -1.65
-    ;(grid.material as THREE.Material).transparent = true
-    ;(grid.material as THREE.Material).opacity = 0.55
-    this.scene.add(grid)
+      const grid = new THREE.GridHelper(28, 28, '#3a342c', '#25211c')
+      grid.position.y = -1.65
+      ;(grid.material as THREE.Material).transparent = true
+      ;(grid.material as THREE.Material).opacity = 0.6
+      this.envGroup.add(grid)
+    }
+  }
 
-    // Subtle circular lab platform ring
-    const platformRing = new THREE.Mesh(
-      new THREE.RingGeometry(6.6, 6.68, 72),
-      new THREE.MeshBasicMaterial({
-        color: '#1e3a5f',
-        transparent: true,
-        opacity: 0.45,
-        side: THREE.DoubleSide,
-      })
-    )
-    platformRing.rotation.x = -Math.PI / 2
-    platformRing.position.y = -1.64
-    this.scene.add(platformRing)
+  public setTheme(theme: ThemeMode) {
+    if (this.theme === theme) return
+    this.theme = theme
+    this.applyEnvironmentTheme(theme)
+    if (this.currentArch) {
+      const arch = this.currentArch
+      const step = this.currentStep
+      const stepIdx = this.currentStepIndex
+      const completed = Array.from(this.completedEdgeKeys)
+      this.loadArchitecture(arch)
+      this.completedEdgeKeys = new Set(completed)
+      this.setStep(step, stepIdx, [])
+    }
   }
 
   public loadArchitecture(arch: ArchitectureDef) {
@@ -145,18 +175,19 @@ export class ArchSceneEngine {
     this.clearGroup(this.packetGroup)
     this.builtNodes.clear()
     this.builtEdges = []
+    this.completedEdgeKeys.clear()
     this.trailMeshes = []
     this.activePacketObj = null
     this.selectedNodeId = null
 
-    // Build all 3D nodes
     for (const nodeDef of arch.nodes) {
-      const built = buildArchNode3D(nodeDef)
+      const built = buildArchNode3D(nodeDef, this.theme)
       this.builtNodes.set(nodeDef.id, built)
       this.archGroup.add(built.group)
     }
 
-    // Build curved 3D edges
+    const baseEdgeColor = this.theme === 'light' ? '#b8ae9e' : '#4a443c'
+
     for (const edgeDef of arch.edges) {
       const fromNode = this.builtNodes.get(edgeDef.from)
       const toNode = this.builtNodes.get(edgeDef.to)
@@ -168,9 +199,9 @@ export class ArchSceneEngine {
       mid.y += edgeDef.curveHeight ?? 0.45
 
       const curve = new THREE.CatmullRomCurve3([start, mid, end])
-      const tubeGeo = new THREE.TubeGeometry(curve, 32, edgeDef.dashed ? 0.032 : 0.048, 8, false)
+      const tubeGeo = new THREE.TubeGeometry(curve, 32, edgeDef.dashed ? 0.032 : 0.046, 8, false)
       const baseMat = new THREE.MeshBasicMaterial({
-        color: edgeDef.color ?? '#334155',
+        color: baseEdgeColor,
         transparent: true,
         opacity: edgeDef.dashed ? 0.45 : 0.65,
       })
@@ -182,15 +213,36 @@ export class ArchSceneEngine {
     this.setCameraPreset('default')
   }
 
-  public setStep(step: SimulationStep | null, stepIndex: number) {
+  private edgeKey(a: string, b: string) {
+    return a < b ? `${a}::${b}` : `${b}::${a}`
+  }
+
+  public setStep(
+    step: SimulationStep | null,
+    stepIndex: number,
+    priorSteps: SimulationStep[] = []
+  ) {
     this.currentStep = step
     this.currentStepIndex = stepIndex
     this.stepProgress = 0
+    this.stepDelivered = false
 
-    // Reset edge styles
+    this.completedEdgeKeys.clear()
+    for (const ps of priorSteps) {
+      this.completedEdgeKeys.add(this.edgeKey(ps.from, ps.to))
+    }
+
+    const baseEdgeColor = this.theme === 'light' ? '#b8ae9e' : '#4a443c'
+    const doneEdgeColor = this.theme === 'light' ? '#15803d' : '#4ade80'
+
     for (const edge of this.builtEdges) {
-      edge.baseMaterial.color.set(edge.def.color ?? '#334155')
-      edge.baseMaterial.opacity = edge.def.dashed ? 0.42 : 0.62
+      const isDone = this.completedEdgeKeys.has(this.edgeKey(edge.def.from, edge.def.to))
+      edge.baseMaterial.color.set(isDone ? doneEdgeColor : baseEdgeColor)
+      edge.baseMaterial.opacity = isDone ? 0.72 : edge.def.dashed ? 0.42 : 0.58
+    }
+
+    for (const node of this.builtNodes.values()) {
+      ;(node.arrivalRing.material as THREE.MeshBasicMaterial).opacity = 0
     }
 
     this.clearGroup(this.packetGroup)
@@ -204,7 +256,6 @@ export class ArchSceneEngine {
     const toNode = this.builtNodes.get(step.to)
     if (!fromNode || !toNode) return
 
-    // Highlight matching edge if present
     const matchingEdge = this.builtEdges.find(
       (e) =>
         (e.def.from === step.from && e.def.to === step.to) ||
@@ -218,8 +269,8 @@ export class ArchSceneEngine {
 
     this.activeCurve = new THREE.CatmullRomCurve3([start, mid, end])
 
-    const { group: packetObj, colorHex } = buildPacketMesh(step.packetVisual)
-    const label = createPacketLabelSprite(step.packetLabel, colorHex)
+    const { group: packetObj, colorHex } = buildPacketMesh(step.packetVisual, this.theme)
+    const label = createPacketLabelSprite(step.packetLabel, colorHex, this.theme)
     label.position.set(0, 0.62, 0)
     packetObj.add(label)
     packetObj.position.copy(start)
@@ -227,7 +278,6 @@ export class ArchSceneEngine {
     this.activePacketObj = packetObj
     this.packetGroup.add(packetObj)
 
-    // Create 5 glowing trailing particles behind the packet
     for (let i = 0; i < 5; i++) {
       const size = Math.max(0.06, 0.16 - i * 0.024)
       const dot = new THREE.Mesh(
@@ -235,7 +285,7 @@ export class ArchSceneEngine {
         new THREE.MeshBasicMaterial({
           color: colorHex,
           transparent: true,
-          opacity: 0.65 - i * 0.11,
+          opacity: 0.6 - i * 0.1,
         })
       )
       dot.position.copy(start)
@@ -245,7 +295,7 @@ export class ArchSceneEngine {
 
     if (matchingEdge) {
       matchingEdge.baseMaterial.color.set(colorHex)
-      matchingEdge.baseMaterial.opacity = 0.95
+      matchingEdge.baseMaterial.opacity = 0.96
     }
   }
 
@@ -307,7 +357,6 @@ export class ArchSceneEngine {
   }
 
   private handlePointerDown = (event: PointerEvent) => {
-    // Cancel camera tween if user manually interacts
     this.targetCameraPos = null
     this.targetLookAt = null
 
@@ -324,8 +373,7 @@ export class ArchSceneEngine {
 
   private handlePointerMove = (event: PointerEvent) => {
     const hit = this.getRaycastHit(event)
-    const nextHover = hit?.nodeId ?? null
-    this.hoveredNodeId = nextHover
+    this.hoveredNodeId = hit?.nodeId ?? null
     this.renderer.domElement.style.cursor = hit ? 'pointer' : 'grab'
   }
 
@@ -346,7 +394,6 @@ export class ArchSceneEngine {
     this.lastTime = now
     this.elapsed += dt
 
-    // Smooth camera preset interpolation
     if (this.targetCameraPos && this.targetLookAt) {
       this.camera.position.lerp(this.targetCameraPos, Math.min(1, dt * 5.2))
       this.controls.target.lerp(this.targetLookAt, Math.min(1, dt * 5.2))
@@ -356,23 +403,22 @@ export class ArchSceneEngine {
       }
     }
 
-    // Subtle floating motion & core rotation for 3D nodes
     let idx = 0
     for (const [id, node] of this.builtNodes.entries()) {
       idx += 1
       if (!node.isRing) {
-        node.group.position.y = node.baseY + Math.sin(this.elapsed * 1.6 + idx * 0.9) * 0.07
+        node.group.position.y = node.baseY + Math.sin(this.elapsed * 1.4 + idx * 0.9) * 0.055
       }
       const spinCore = node.group.getObjectByName('spinCore')
       if (spinCore) {
-        spinCore.rotation.y += dt * 0.9
-        spinCore.rotation.x += dt * 0.35
+        spinCore.rotation.y += dt * 0.85
+        spinCore.rotation.x += dt * 0.3
       }
       const isActiveEndpoint =
         this.currentStep && (this.currentStep.from === id || this.currentStep.to === id)
       const targetScale =
         id === this.selectedNodeId || id === this.hoveredNodeId
-          ? 1.09
+          ? 1.08
           : isActiveEndpoint
             ? 1.04
             : 1.0
@@ -381,29 +427,39 @@ export class ArchSceneEngine {
       node.group.scale.lerp(new THREE.Vector3(desired, desired, desired), Math.min(1, dt * 8))
     }
 
-    // Animate 3D Data Packet along active curve
     if (this.activeCurve && this.activePacketObj && this.currentStep) {
-      const durationSec = Math.max(0.45, (this.currentStep.durationMs || 900) / 1000)
-      if (this.isPlaying) {
+      const durationSec = Math.max(0.55, (this.currentStep.durationMs || 900) / 1000)
+      if (this.isPlaying && !this.stepDelivered) {
         this.stepProgress += (dt * this.speed) / durationSec
       }
 
       const clampedT = Math.min(1, Math.max(0, this.stepProgress))
-      // Smooth ease-in-out
       const easedT = clampedT < 0.5 ? 2 * clampedT * clampedT : 1 - Math.pow(-2 * clampedT + 2, 2) / 2
       const pos = this.activeCurve.getPoint(easedT)
       this.activePacketObj.position.copy(pos)
-      this.activePacketObj.children[0].rotation.y += dt * 2.8
-      this.activePacketObj.children[0].rotation.x += dt * 1.6
+      this.activePacketObj.children[0].rotation.y += dt * 2.4
+      this.activePacketObj.children[0].rotation.x += dt * 1.3
 
-      // Trailing glowing particles
       this.trailMeshes.forEach((dot, i) => {
         const trailT = Math.max(0, easedT - (i + 1) * 0.042)
         dot.position.copy(this.activeCurve!.getPoint(trailT))
       })
 
-      if (this.isPlaying && this.stepProgress >= 1.18) {
-        this.stepProgress = 0
+      // Arrival pulse at destination node
+      const destNode = this.builtNodes.get(this.currentStep.to)
+      if (destNode) {
+        const arrMat = destNode.arrivalRing.material as THREE.MeshBasicMaterial
+        if (clampedT > 0.82) {
+          const pulse = 0.5 + 0.5 * Math.sin(this.elapsed * 9)
+          arrMat.opacity = 0.55 + pulse * 0.35
+          arrMat.color.set(this.currentStep.isError ? '#be123c' : '#15803d')
+        } else {
+          arrMat.opacity = 0
+        }
+      }
+
+      if (this.isPlaying && !this.stepDelivered && this.stepProgress >= 1.15) {
+        this.stepDelivered = true
         this.callbacks.onStepComplete?.(this.currentStepIndex)
       }
     }
@@ -437,6 +493,7 @@ export class ArchSceneEngine {
     this.resizeObserver.disconnect()
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown)
     this.renderer.domElement.removeEventListener('pointermove', this.handlePointerMove)
+    this.clearGroup(this.envGroup)
     this.clearGroup(this.archGroup)
     this.clearGroup(this.packetGroup)
     this.controls.dispose()
