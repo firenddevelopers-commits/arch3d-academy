@@ -46,11 +46,34 @@ export function GlossaryText({ text }: GlossaryTextProps) {
     setActiveEntry({ entry, top, left })
   }
 
+  const renderSegmentWithCode = (segment: string, baseKey: string) => {
+    const codeParts = segment.split(/(`[^`]+`)/g)
+    return codeParts.map((cp, ci) => {
+      if (cp.startsWith('`') && cp.endsWith('`') && cp.length > 2) {
+        return (
+          <code
+            key={`${baseKey}-c-${ci}`}
+            className="mono"
+            style={{
+              padding: '1px 5px',
+              borderRadius: 4,
+              background: 'var(--bg-surface-2)',
+              fontSize: '0.88em',
+            }}
+          >
+            {cp.slice(1, -1)}
+          </code>
+        )
+      }
+      return <span key={`${baseKey}-t-${ci}`}>{cp}</span>
+    })
+  }
+
   return (
     <>
       {parts.map((part, idx) => {
         const match = GLOSSARY_BY_LOWER[part.toLowerCase()]
-        if (!match) return <span key={idx}>{part}</span>
+        if (!match) return <span key={idx}>{renderSegmentWithCode(part, String(idx))}</span>
         return (
           <span key={idx} className="glossary-term">
             <button

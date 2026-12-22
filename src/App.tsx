@@ -62,6 +62,7 @@ export function App() {
     markVisited,
     toggleMastered,
     recordQuizSolved,
+    recordExamResult,
     incrementScenarioTested,
     resetProgress,
   } = useProgress()
@@ -341,6 +342,7 @@ export function App() {
             <QuizCenter
               progress={progress}
               onRecordQuizSolved={recordQuizSolved}
+              onRecordExamResult={recordExamResult}
               onResetProgress={resetProgress}
               onOpenLesson={openLesson}
             />

@@ -1,52 +1,89 @@
-import { CheckCircle2, Eye, HelpCircle, RotateCcw, XCircle } from 'lucide-react'
+import {
+  CheckCircle2,
+  Code2,
+  Eye,
+  HelpCircle,
+  Lightbulb,
+  RotateCcw,
+  XCircle,
+} from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { shuffleQuizOptions } from '../data/quizzes'
-import type { QuizQuestion } from '../data/types'
+import { DIFFICULTY_META, shuffleQuizOptions } from '../data/quizzes'
+import type { QuizCategory, QuizDifficulty, QuizQuestion } from '../data/types'
 import { GlossaryText } from './GlossaryText'
 
 interface QuestionCardProps {
   question: QuizQuestion
+  mode?: 'practice' | 'exam'
+  /** In exam mode, controlled selected originalIndex */
+  examSelectedOriginalIndex?: number | null
+  onExamSelect?: (questionId: string, originalIndex: number) => void
   isAlreadySolved?: boolean
   onSolved?: (quizId: string, archId: string) => void
+  /** Stable shuffle seed for exam mode so options don't jump when switching back and forth */
+  fixedSeed?: number
 }
 
 const OPTION_LETTERS = ['أ', 'ب', 'ج', 'د']
 
-const CATEGORY_LABELS: Record<NonNullable<QuizQuestion['category']>, string> = {
+const CATEGORY_LABELS: Record<QuizCategory, string> = {
   concept: 'فهم المفهوم',
   trace: 'تتبع المسار',
+  code: 'مقتطف كود وحزم',
   scenario: 'سيناريو عملي',
 }
 
-export function QuestionCard({ question, isAlreadySolved = false, onSolved }: QuestionCardProps) {
-  const [shuffleSeed, setShuffleSeed] = useState(() => Math.floor(Math.random() * 1000))
+export function QuestionCard({
+  question,
+  mode = 'practice',
+  examSelectedOriginalIndex = null,
+  onExamSelect,
+  isAlreadySolved = false,
+  onSolved,
+  fixedSeed,
+}: QuestionCardProps) {
+  const [shuffleSeed, setShuffleSeed] = useState(
+    () => fixedSeed ?? Math.floor(Math.random() * 1000)
+  )
   const [selectedPos, setSelectedPos] = useState<number | null>(null)
   const [revealedSolution, setRevealedSolution] = useState(false)
+  const [showHint, setShowHint] = useState(false)
 
   useEffect(() => {
     setSelectedPos(null)
     setRevealedSolution(false)
-    setShuffleSeed(Math.floor(Math.random() * 1000))
-  }, [question.id])
+    setShowHint(false)
+    setShuffleSeed(fixedSeed ?? Math.floor(Math.random() * 1000))
+  }, [question.id, fixedSeed])
 
   const shuffled = useMemo(
     () => shuffleQuizOptions(question, shuffleSeed),
     [question, shuffleSeed]
   )
 
-  const selectedOption = selectedPos !== null ? shuffled[selectedPos] : null
+  const diff: QuizDifficulty = question.difficulty ?? 'medium'
+  const diffInfo = DIFFICULTY_META[diff]
+
+  const selectedOption =
+    mode === 'practice' && selectedPos !== null ? shuffled[selectedPos] : null
   const correctOption = shuffled.find((o) => o.isCorrect) ?? shuffled[0]
 
   const handleChoose = (pos: number) => {
-    setSelectedPos(pos)
     const picked = shuffled[pos]
-    if (picked?.isCorrect) {
+    if (!picked) return
+    if (mode === 'exam') {
+      onExamSelect?.(question.id, picked.originalIndex)
+      return
+    }
+    setSelectedPos(pos)
+    if (picked.isCorrect) {
       onSolved?.(question.id, question.archId)
     }
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {/* Difficulty + Category + Solved Badges */}
       <div
         style={{
           display: 'flex',
@@ -56,36 +93,78 @@ export function QuestionCard({ question, isAlreadySolved = false, onSolved }: Qu
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <span className={`diff-badge diff-${diff}`}>
+            {diffInfo.label} · {diffInfo.xp} XP
+          </span>
           {question.category && (
             <span className="tag-chip">
-              <HelpCircle size={12} />
+              {question.category === 'code' ? <Code2 size={12} /> : <HelpCircle size={12} />}
               {CATEGORY_LABELS[question.category]}
             </span>
           )}
-          <span className="tag-chip" style={{ fontSize: '0.72rem' }}>
-            ترتيب الخيارات مُبدّل عشوائياً
-          </span>
         </div>
-        {isAlreadySolved && (
+
+        {mode === 'practice' && isAlreadySolved && (
           <span className="tag-chip" style={{ color: 'var(--status-success)' }}>
             <CheckCircle2 size={13} />
-            تم الإتقان
+            تم الإتقان (+{diffInfo.xp} XP)
           </span>
         )}
       </div>
 
-      <h3 style={{ margin: 0, fontSize: '1.08rem', lineHeight: 1.7 }}>
+      {/* Question Text */}
+      <h3 style={{ margin: 0, fontSize: '1.07rem', lineHeight: 1.75 }}>
         <GlossaryText text={question.question} />
       </h3>
 
-      <div className="options-grid" style={{ gridTemplateColumns: '1fr', margin: '6px 0' }}>
+      {/* Optional Code / Wire Snippet */}
+      {question.codeSnippet && (
+        <div className="quiz-snippet-box">
+          <div className="quiz-snippet-head">
+            <span>{question.codeSnippet.lang}</span>
+            <span>Code / Wire Inspection</span>
+          </div>
+          <pre className="quiz-snippet-pre">{question.codeSnippet.code}</pre>
+        </div>
+      )}
+
+      {/* Optional Socratic Hint (Practice Mode only) */}
+      {mode === 'practice' && question.hint && (
+        <div>
+          {!showHint ? (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => setShowHint(true)}
+              id={`hint-btn-${question.id}`}
+            >
+              <Lightbulb size={13} color="var(--status-warning)" />
+              <span>أحتاج تلميحاً (Hint) قبل الإجابة</span>
+            </button>
+          ) : (
+            <div className="hint-box">
+              <Lightbulb size={16} color="var(--status-warning)" style={{ flexShrink: 0, marginTop: 3 }} />
+              <div>
+                <strong>تلميح لتوجيه تفكيرك:</strong> <GlossaryText text={question.hint} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Shuffled 4 Choices */}
+      <div className="options-grid" style={{ gridTemplateColumns: '1fr', margin: '4px 0' }}>
         {shuffled.map((opt, pos) => {
-          const isSelected = selectedPos === pos
           let cls = 'choice-card'
-          if (isSelected && opt.isCorrect) cls += ' correct'
-          else if (isSelected && !opt.isCorrect) cls += ' incorrect'
-          else if (revealedSolution && opt.isCorrect) cls += ' correct'
+          if (mode === 'exam') {
+            if (examSelectedOriginalIndex === opt.originalIndex) cls += ' selected'
+          } else {
+            const isSelected = selectedPos === pos
+            if (isSelected && opt.isCorrect) cls += ' correct'
+            else if (isSelected && !opt.isCorrect) cls += ' incorrect'
+            else if (revealedSolution && opt.isCorrect) cls += ' correct'
+          }
 
           return (
             <button
@@ -113,7 +192,8 @@ export function QuestionCard({ question, isAlreadySolved = false, onSolved }: Qu
         })}
       </div>
 
-      {selectedOption && (
+      {/* Practice Mode Instant Tailored Per-Option Feedback */}
+      {mode === 'practice' && selectedOption && (
         <div
           className="info-block"
           style={{
@@ -138,7 +218,7 @@ export function QuestionCard({ question, isAlreadySolved = false, onSolved }: Qu
             {selectedOption.isCorrect ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
             <span>
               {selectedOption.isCorrect
-                ? 'أحسنت! لماذا هذه الإجابة صحيحة؟'
+                ? `أحسنت! (+${diffInfo.xp} XP) — لماذا هذه الإجابة صحيحة؟`
                 : 'اختيار غير دقيق — لماذا هذا الخيار تحديداً خاطئ؟'}
             </span>
           </div>
@@ -149,7 +229,8 @@ export function QuestionCard({ question, isAlreadySolved = false, onSolved }: Qu
 
           {selectedOption.isCorrect ? (
             <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              <strong>القاعدة الذهبية:</strong> <GlossaryText text={question.explanation} />
+              <strong>القاعدة الذهبية:</strong>{' '}
+              <GlossaryText text={question.explanation.replace(/^القاعدة الذهبية:\s*/u, '')} />
             </p>
           ) : (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>

@@ -86,11 +86,23 @@ export interface AnatomyPart {
   description: string
 }
 
+export type QuizDifficulty = 'easy' | 'medium' | 'hard' | 'expert'
+
+export type QuizCategory = 'concept' | 'trace' | 'code' | 'scenario'
+
+export interface QuizCodeSnippet {
+  lang: string
+  code: string
+}
+
 export interface QuizQuestion {
   id: string
   archId: string
-  category?: 'concept' | 'trace' | 'scenario'
+  difficulty?: QuizDifficulty
+  category?: QuizCategory
   question: string
+  codeSnippet?: QuizCodeSnippet
+  hint?: string
   options: string[]
   correctIndex: number
   /** Explanation tailored specifically for every single option index (0..3) */

@@ -21,8 +21,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ALL_ARCHITECTURES, LAYER_META } from '../data'
 import { PEDAGOGY_BY_ARCH_ID } from '../data/pedagogyContent'
-import { getQuizzesForArch } from '../data/quizzes'
-import type { ArchitectureDef, LearningDepth, ThemeMode } from '../data/types'
+import { DIFFICULTY_META, DIFFICULTY_ORDER, getQuizzesForArch } from '../data/quizzes'
+import type { ArchitectureDef, LearningDepth, QuizDifficulty, ThemeMode } from '../data/types'
 import { CodeWorkbench } from './CodeWorkbench'
 import { GlossaryText } from './GlossaryText'
 import { InteractiveMiniApp } from './InteractiveMiniApp'
@@ -71,10 +71,15 @@ export function LessonWorkspace({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [inspectorFlash, setInspectorFlash] = useState(false)
   const [deepTab, setDeepTab] = useState<DeepTab>('mechanics')
+  const [lessonQuizDiff, setLessonQuizDiff] = useState<QuizDifficulty | 'all'>('all')
   const [activeQuizIdx, setActiveQuizIdx] = useState(0)
 
   const pedagogy = PEDAGOGY_BY_ARCH_ID[architecture.id]
   const archQuizzes = getQuizzesForArch(architecture.id)
+  const visibleArchQuizzes =
+    lessonQuizDiff === 'all'
+      ? archQuizzes
+      : archQuizzes.filter((q) => (q.difficulty ?? 'medium') === lessonQuizDiff)
 
   useEffect(() => {
     setScenarioIdx(0)
@@ -84,6 +89,14 @@ export function LessonWorkspace({
     setSelectedNodeId(null)
     setActiveQuizIdx(0)
   }, [architecture.id])
+
+  useEffect(() => {
+    // Gently highlight matching difficulty tier when user switches depth level
+    if (depth === 'beginner') setLessonQuizDiff('easy')
+    else if (depth === 'university') setLessonQuizDiff('all')
+    else setLessonQuizDiff('hard')
+    setActiveQuizIdx(0)
+  }, [depth])
 
   const activeScenario = architecture.scenarios[scenarioIdx] ?? architecture.scenarios[0]
   const steps = activeScenario?.steps ?? []
@@ -737,10 +750,50 @@ export function LessonWorkspace({
           )}
 
           {deepTab === 'quiz' && archQuizzes.length > 0 && (
-            <div style={{ maxWidth: 780 }}>
+            <div style={{ maxWidth: 820 }}>
+              {/* Per-Lesson Difficulty Tier Filter */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 6,
+                  marginBottom: 12,
+                  alignItems: 'center',
+                }}
+              >
+                <button
+                  type="button"
+                  className={`scenario-btn ${lessonQuizDiff === 'all' ? 'active' : ''}`}
+                  onClick={() => {
+                    setLessonQuizDiff('all')
+                    setActiveQuizIdx(0)
+                  }}
+                >
+                  الكل ({archQuizzes.length})
+                </button>
+                {DIFFICULTY_ORDER.map((d) => {
+                  const cnt = archQuizzes.filter((q) => (q.difficulty ?? 'medium') === d).length
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      className={`scenario-btn ${lessonQuizDiff === d ? 'active' : ''}`}
+                      onClick={() => {
+                        setLessonQuizDiff(d)
+                        setActiveQuizIdx(0)
+                      }}
+                    >
+                      {DIFFICULTY_META[d].label} ({cnt})
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Question Number Pills */}
               <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
-                {archQuizzes.map((q, idx) => {
+                {visibleArchQuizzes.map((q, idx) => {
                   const done = solvedQuizIds.includes(q.id)
+                  const diff = q.difficulty ?? 'medium'
                   return (
                     <button
                       key={q.id}
@@ -748,20 +801,22 @@ export function LessonWorkspace({
                       className={`scenario-btn ${idx === activeQuizIdx ? 'active' : ''}`}
                       onClick={() => setActiveQuizIdx(idx)}
                     >
-                      <span>السؤال {idx + 1}</span>
+                      <span>
+                        سؤال {idx + 1} · {DIFFICULTY_META[diff].label}
+                      </span>
                       {done && <CheckCircle2 size={13} />}
                     </button>
                   )
                 })}
               </div>
 
-              <QuestionCard
-                question={archQuizzes[activeQuizIdx] ?? archQuizzes[0]}
-                isAlreadySolved={solvedQuizIds.includes(
-                  (archQuizzes[activeQuizIdx] ?? archQuizzes[0]).id
-                )}
-                onSolved={onRecordQuizSolved}
-              />
+              {visibleArchQuizzes[activeQuizIdx] && (
+                <QuestionCard
+                  question={visibleArchQuizzes[activeQuizIdx]}
+                  isAlreadySolved={solvedQuizIds.includes(visibleArchQuizzes[activeQuizIdx].id)}
+                  onSolved={onRecordQuizSolved}
+                />
+              )}
             </div>
           )}
         </div>

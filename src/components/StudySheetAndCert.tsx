@@ -1,8 +1,8 @@
 import { Award, BookMarked, Printer } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ALL_ARCHITECTURES, LAYER_META } from '../data'
 import { PEDAGOGY_BY_ARCH_ID } from '../data/pedagogyContent'
-import { ALL_QUIZZES } from '../data/quizzes'
+import { ALL_QUIZZES, computeXpSummary, DIFFICULTY_META, DIFFICULTY_ORDER } from '../data/quizzes'
 import type { ProgressState } from '../hooks/useProgress'
 
 interface StudySheetAndCertProps {
@@ -28,6 +28,11 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
     }
   }
 
+  const xpSummary = useMemo(
+    () => computeXpSummary(progress.solvedQuizIds),
+    [progress.solvedQuizIds]
+  )
+
   const masteryPct = Math.round((progress.masteredArchIds.length / ALL_ARCHITECTURES.length) * 100)
   const quizPct = Math.round((progress.solvedQuizIds.length / ALL_QUIZZES.length) * 100)
   const todayFormatted = new Intl.DateTimeFormat('ar-EG', {
@@ -43,7 +48,7 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
           <h1 className="lesson-title">ملخص المراجعة الجامعي وشهادة الإتمام</h1>
           <p className="lesson-summary">
             مرجع سريع من صفحة واحدة للمراجعة قبل الاختبارات الجامعية (جاهز للطباعة أو الحفظ كـ PDF)،
-            مع شهادة إتمام تفاعلية باسمك.
+            مع شهادة إتمام تفاعلية تعرض رتبتك الهندسية ونقاط خبرتك (XP) وأعلى درجة امتحان.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => window.print()}>
@@ -113,7 +118,9 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
       {/* Interactive Student Completion Certificate */}
       <div className="no-print info-block" style={{ marginBottom: 16 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 420 }}>
-          <strong style={{ fontSize: '0.9rem' }}>اكتب اسمك الكامل ليظهر في شهادة الإتمام (محلياً في متصفحك فقط):</strong>
+          <strong style={{ fontSize: '0.9rem' }}>
+            اكتب اسمك الكامل ليظهر في شهادة الإتمام (محلياً في متصفحك فقط):
+          </strong>
           <input
             type="text"
             value={studentName}
@@ -132,12 +139,31 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
 
       <div className="certificate-frame">
         <div className="certificate-inner">
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--accent-primary)', marginBottom: 8 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              color: 'var(--accent-primary)',
+              marginBottom: 8,
+            }}
+          >
             <Award size={26} />
-            <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>مختبر المعماريات 3D — Arch3D Lab</span>
+            <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+              مختبر المعماريات 3D — Arch3D Lab
+            </span>
           </div>
-          <h2 style={{ margin: '6px 0 10px', fontSize: '1.65rem' }}>شهادة إتمام وإتقان معماريات البرمجة</h2>
-          <p style={{ margin: '0 auto 12px', maxWidth: 580, color: 'var(--text-secondary)', fontSize: '0.94rem' }}>
+          <h2 style={{ margin: '6px 0 10px', fontSize: '1.65rem' }}>
+            شهادة إتمام وإتقان معماريات البرمجة
+          </h2>
+          <p
+            style={{
+              margin: '0 auto 12px',
+              maxWidth: 580,
+              color: 'var(--text-secondary)',
+              fontSize: '0.94rem',
+            }}
+          >
             تشهد هذه الوثيقة بأن الطالب / المهندس:
           </p>
           <div
@@ -145,7 +171,7 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
               fontSize: '1.5rem',
               fontWeight: 700,
               color: 'var(--accent-primary)',
-              margin: '10px 0 14px',
+              margin: '10px 0 10px',
               borderBottom: '2px solid var(--border-default)',
               display: 'inline-block',
               padding: '0 24px 6px',
@@ -153,13 +179,24 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
           >
             {studentName.trim() || 'اسم الطالب الجامعي'}
           </div>
-          <p style={{ margin: '0 auto 18px', maxWidth: 620, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            قد درس وتدرّب عملياً على المعماريات البرمجية عبر الطبقات الثلاث (معماريات الواجهات والكود،
-            بروتوكولات التواصل والـ APIs، ومعماريات الأنظمة الموزعة والسحابية) من خلال المحاكاة ثلاثية
-            الأبعاد وحل السيناريوهات الهندسية.
+          <div style={{ marginBottom: 14 }}>
+            <span className="tag-chip" style={{ fontSize: '0.82rem', fontWeight: 700 }}>
+              الرتبة الهندسية: {xpSummary.rank.title} · {xpSummary.totalXp} XP
+            </span>
+          </div>
+          <p
+            style={{
+              margin: '0 auto 18px',
+              maxWidth: 640,
+              color: 'var(--text-secondary)',
+              fontSize: '0.9rem',
+            }}
+          >
+            قد درس وتدرّب عملياً على المعماريات البرمجية عبر الطبقات الثلاث من خلال المحاكاة ثلاثية
+            الأبعاد وحل اختبارات الصعوبة المتدرجة وسيناريوهات الإنتاج.
           </p>
 
-          <div className="recommendation-grid" style={{ maxWidth: 660, margin: '0 auto 16px' }}>
+          <div className="recommendation-grid" style={{ maxWidth: 700, margin: '0 auto 16px' }}>
             <div className="metric-tile">
               <span className="metric-label">إتقان المعماريات</span>
               <span className="metric-value" style={{ textAlign: 'center', color: 'var(--status-success)' }}>
@@ -167,15 +204,38 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
               </span>
             </div>
             <div className="metric-tile">
-              <span className="metric-label">الاختبارات المجابة بدقة</span>
+              <span className="metric-label">الأسئلة المجابة بدقة</span>
               <span className="metric-value" style={{ textAlign: 'center', color: 'var(--accent-primary)' }}>
                 {progress.solvedQuizIds.length} / {ALL_QUIZZES.length} ({quizPct}%)
               </span>
             </div>
             <div className="metric-tile">
-              <span className="metric-label">تاريخ الإصدار</span>
-              <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{todayFormatted}</span>
+              <span className="metric-label">أعلى امتحان محاكى / التاريخ</span>
+              <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                {progress.bestExamScorePct !== null ? `${progress.bestExamScorePct}% · ` : ''}
+                {todayFormatted}
+              </span>
             </div>
+          </div>
+
+          {/* 4-tier difficulty breakdown on certificate */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+              marginTop: 12,
+            }}
+          >
+            {DIFFICULTY_ORDER.map((d) => {
+              const s = xpSummary.byDifficulty[d]
+              return (
+                <span key={d} className={`diff-badge diff-${d}`}>
+                  {DIFFICULTY_META[d].label}: {s.solved}/{s.total}
+                </span>
+              )
+            })}
           </div>
         </div>
       </div>

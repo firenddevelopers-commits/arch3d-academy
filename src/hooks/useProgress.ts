@@ -5,15 +5,19 @@ export interface ProgressState {
   masteredArchIds: string[]
   solvedQuizIds: string[]
   scenariosTested: number
+  bestExamScorePct: number | null
+  examsCompleted: number
 }
 
 const STORAGE_KEY = 'arch3d_lab_progress_v1'
 
 const DEFAULT_PROGRESS: ProgressState = {
-  visitedArchIds: ['mvp'],
+  visitedArchIds: ['mvc'],
   masteredArchIds: [],
   solvedQuizIds: [],
   scenariosTested: 0,
+  bestExamScorePct: null,
+  examsCompleted: 0,
 }
 
 function loadProgress(): ProgressState {
@@ -22,10 +26,13 @@ function loadProgress(): ProgressState {
     if (!raw) return DEFAULT_PROGRESS
     const parsed = JSON.parse(raw) as Partial<ProgressState>
     return {
-      visitedArchIds: Array.isArray(parsed.visitedArchIds) ? parsed.visitedArchIds : ['mvp'],
+      visitedArchIds: Array.isArray(parsed.visitedArchIds) ? parsed.visitedArchIds : ['mvc'],
       masteredArchIds: Array.isArray(parsed.masteredArchIds) ? parsed.masteredArchIds : [],
       solvedQuizIds: Array.isArray(parsed.solvedQuizIds) ? parsed.solvedQuizIds : [],
       scenariosTested: typeof parsed.scenariosTested === 'number' ? parsed.scenariosTested : 0,
+      bestExamScorePct:
+        typeof parsed.bestExamScorePct === 'number' ? parsed.bestExamScorePct : null,
+      examsCompleted: typeof parsed.examsCompleted === 'number' ? parsed.examsCompleted : 0,
     }
   } catch {
     return DEFAULT_PROGRESS
@@ -76,6 +83,20 @@ export function useProgress() {
     })
   }, [])
 
+  const recordExamResult = useCallback((scorePct: number, newlySolvedIds: string[]) => {
+    setProgress((prev) => {
+      const mergedSolved = Array.from(new Set([...prev.solvedQuizIds, ...newlySolvedIds]))
+      const bestExamScorePct =
+        prev.bestExamScorePct === null ? scorePct : Math.max(prev.bestExamScorePct, scorePct)
+      return {
+        ...prev,
+        solvedQuizIds: mergedSolved,
+        bestExamScorePct,
+        examsCompleted: prev.examsCompleted + 1,
+      }
+    })
+  }, [])
+
   const incrementScenarioTested = useCallback(() => {
     setProgress((prev) => ({ ...prev, scenariosTested: prev.scenariosTested + 1 }))
   }, [])
@@ -89,6 +110,7 @@ export function useProgress() {
     markVisited,
     toggleMastered,
     recordQuizSolved,
+    recordExamResult,
     incrementScenarioTested,
     resetProgress,
   }
