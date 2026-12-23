@@ -1,0 +1,212 @@
+{
+  "brand": {
+    "Nawah Blue": {
+      "hex": "#4D6FB0",
+      "rgb": [
+        77,
+        111,
+        176
+      ],
+      "cmyk_approx": [
+        56,
+        37,
+        0,
+        31
+      ]
+    },
+    "Core Navy": {
+      "hex": "#1B2A4A",
+      "rgb": [
+        27,
+        42,
+        74
+      ],
+      "cmyk_approx": [
+        64,
+        43,
+        0,
+        71
+      ]
+    },
+    "Signal Cyan": {
+      "hex": "#2FA7C9",
+      "rgb": [
+        47,
+        167,
+        201
+      ],
+      "cmyk_approx": [
+        77,
+        17,
+        0,
+        21
+      ]
+    },
+    "Mist": {
+      "hex": "#E8EDF6",
+      "rgb": [
+        232,
+        237,
+        246
+      ],
+      "cmyk_approx": [
+        6,
+        4,
+        0,
+        4
+      ]
+    }
+  },
+  "scales": {
+    "blue": {
+      "50": "#F1F6FE",
+      "100": "#CFDAEF",
+      "200": "#ADBFE0",
+      "300": "#8CA4D0",
+      "400": "#6C89C0",
+      "500": "#4D6FB0",
+      "600": "#405D95",
+      "700": "#334B7B",
+      "800": "#273A62",
+      "900": "#1B2A4A",
+      "950": "#09152E"
+    },
+    "cyan": {
+      "50": "#EFFAFF",
+      "100": "#C9EAF8",
+      "200": "#A8D9ED",
+      "300": "#85C9E1",
+      "400": "#60B8D5",
+      "500": "#2FA7C9",
+      "600": "#248CAC",
+      "700": "#187290",
+      "800": "#0C5974",
+      "900": "#014159",
+      "950": "#022A3D"
+    },
+    "neutral": {
+      "50": "#F5F7FB",
+      "100": "#D9DDE4",
+      "200": "#BEC4CD",
+      "300": "#A4ABB7",
+      "400": "#8B93A1",
+      "500": "#737C8C",
+      "600": "#5B6577",
+      "700": "#464F5F",
+      "800": "#333A47",
+      "900": "#202631",
+      "950": "#0F141C"
+    },
+    "green": {
+      "50": "#EBF9EF",
+      "100": "#CBE4D2",
+      "200": "#ABCEB6",
+      "300": "#8CB99B",
+      "400": "#6CA480",
+      "500": "#4C8F66",
+      "600": "#267B4C",
+      "700": "#1F633D",
+      "800": "#174B2E",
+      "900": "#103520",
+      "950": "#092012"
+    },
+    "red": {
+      "50": "#FFF2F0",
+      "100": "#F9D3CE",
+      "200": "#EEB5AF",
+      "300": "#E19890",
+      "400": "#D47A72",
+      "500": "#C65C54",
+      "600": "#B63B35",
+      "700": "#922F2A",
+      "800": "#702320",
+      "900": "#501716",
+      "950": "#310D0C"
+    },
+    "orange": {
+      "50": "#FFF5EA",
+      "100": "#F7DCBF",
+      "200": "#EAC49E",
+      "300": "#DDAB7D",
+      "400": "#D0935C",
+      "500": "#C37A38",
+      "600": "#B36311",
+      "700": "#944D04",
+      "800": "#743A06",
+      "900": "#552805",
+      "950": "#381703"
+    }
+  },
+  "roles": {
+    "bg": {
+      "light": "#FFFFFF",
+      "dark": "#09152E",
+      "use": "Page background"
+    },
+    "surface": {
+      "light": "#E8EDF6",
+      "dark": "#12203E",
+      "use": "Cards, panels, letterhead band"
+    },
+    "surface-strong": {
+      "light": "#F1F6FE",
+      "dark": "#1B2A4A",
+      "use": "Highlighted panels"
+    },
+    "border": {
+      "light": "#BEC4CD",
+      "dark": "#1C2E52",
+      "use": "Dividers and outlines"
+    },
+    "text": {
+      "light": "#1B2A4A",
+      "dark": "#ECEFF6",
+      "use": "Headings and body text"
+    },
+    "text-muted": {
+      "light": "#5B6577",
+      "dark": "#A4ABB7",
+      "use": "Captions, secondary text"
+    },
+    "primary": {
+      "light": "#4D6FB0",
+      "dark": "#8CA4D0",
+      "use": "Links, buttons, key UI"
+    },
+    "primary-strong": {
+      "light": "#334B7B",
+      "dark": "#ADBFE0",
+      "use": "Hover and pressed states"
+    },
+    "on-primary": {
+      "light": "#FFFFFF",
+      "dark": "#09152E",
+      "use": "Text on primary fills"
+    },
+    "accent": {
+      "light": "#2FA7C9",
+      "dark": "#60B8D5",
+      "use": "The flag of the 1, data highlights, active states"
+    },
+    "on-accent": {
+      "light": "#1B2A4A",
+      "dark": "#09152E",
+      "use": "Text on Signal Cyan fills"
+    },
+    "success": {
+      "light": "#267B4C",
+      "dark": "#8CB99B",
+      "use": "Success states"
+    },
+    "danger": {
+      "light": "#B63B35",
+      "dark": "#E19890",
+      "use": "Errors and destructive actions"
+    },
+    "warning": {
+      "light": "#944D04",
+      "dark": "#DDAB7D",
+      "use": "Warnings (darker shade for text)"
+    }
+  }
+}

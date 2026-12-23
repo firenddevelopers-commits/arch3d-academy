@@ -1,149 +1,95 @@
-# Human Editorial UI & Design System Blueprint (Zero AI Neon)
+# Nawah One · نواة ون Design System & Editorial UI Blueprint
 
-Students spend 30–90 minutes studying inside an educational platform. Dark cyber-neon, glowing purple gradients, and glassmorphic clichés immediately scream "AI-generated" and cause severe eye fatigue. Use this **Warm Paper Academic Book** design system in clean **Vanilla CSS** (no Tailwind).
+Every educational platform created by `edu-3d-lab-builder` uses the **Nawah One · نواة ون** visual identity by default — **cool, structured, exact, and quiet**: mostly White & Mist with Core Navy ink, Nawah Blue carrying structure, and Signal Cyan marking the single focal point. **No hype, no gradients, no neon glows, no AI clichés.**
 
----
-
-## 1. Visual Identity Rules
-- **Default Theme = Warm Paper Light Mode (`#FAF7F2`)**: Feels like a beautifully typeset modern university textbook / drafting notebook.
-- **Optional Theme = Calm Warm Dark Mode (`#151412`)**: Charcoal espresso warmth — NEVER harsh `#000000` or `#0a0f1f` cyber-blue. Switching themes MUST also synchronize the 3D scene's background, floor, fog, and lighting in real time.
-- **Zero AI Clichés**:
-  - NO purple-pink gradients, NO neon `box-shadow` glows, NO pulsing rainbow borders, NO generic hero stock illustrations.
-  - Use crisp `1px solid var(--border-subtle)` warm stone borders, subtle paper elevation shadows, and muted academic drafting ink accents (Deep Cobalt `#1D4ED8`, Warm Ochre/Terracotta `#B45309`, Forest Green `#15803D`, Crimson Rose `#BE123C`).
-- **Typography**:
-  - Load `IBM Plex Sans Arabic` (400, 500, 600, 700) for Arabic/UI prose and `JetBrains Mono` (400, 500, 600) for code, equations, wire payloads, and counters.
-  - Include an inline SVG `<link rel="icon" href="data:image/svg+xml,..." />` in `index.html` to prevent `404 favicon.ico` console errors.
+> Always load the master tokens and SVG assets from `assets/nawah/` via `get_skill_resources`. **Never redraw or retype the logo, and never guess hex codes.**
 
 ---
 
-## 2. Canonical `src/styles/tokens.css`
-```css
-:root,
-[data-theme='light'] {
-  /* Warm Paper & Ink Surfaces */
-  --bg-canvas: #faf7f2;
-  --bg-surface-1: #ffffff;
-  --bg-surface-2: #f4efe6;
-  --bg-surface-3: #ebe4d8;
-  --bg-elevated: #ffffff;
-  --bg-glass: rgba(250, 247, 242, 0.92);
-  --bg-code: #1f1d1a;
-  --bg-story: #fdfaf3;
+## 1. Brand Identity & Core Palette (`assets/nawah/tokens/nawah-tokens.css`)
 
-  /* Warm Stone Borders */
-  --border-subtle: #e7e0d4;
-  --border-default: #d8cfc0;
-  --border-strong: #bfb3a0;
+| Role | Light Mode | Dark Mode (`[data-theme="dark"]`) | Usage |
+| :--- | :--- | :--- | :--- |
+| **Page Background (`--color-bg`)** | `#FFFFFF` | `#09152E` | Primary page canvas |
+| **Surface / Card (`--color-surface`)** | `#E8EDF6` (Mist) | `#12203E` | Cards, panels, sidebar, info callouts |
+| **Elevated / Highlight (`--color-surface-strong`)** | `#F1F6FE` | `#1B2A4A` | Active panels, subtle table headers, code frames |
+| **Border (`--color-border`)** | `#BEC4CD` | `#1C2E52` | Crisp `1px` dividers and outlines (no heavy drop shadows) |
+| **Primary Text (`--color-text`)** | `#1B2A4A` (Core Navy) | `#ECEFF6` | All headings and body prose |
+| **Secondary Text (`--color-text-muted`)** | `#5B6577` (Slate) | `#A4ABB7` | Captions, metadata, helper notes |
+| **Primary Action (`--color-primary`)** | `#4D6FB0` (Nawah Blue) | `#8CA4D0` | Primary buttons, active borders, key diagrams |
+| **Primary Hover (`--color-primary-strong`)** | `#334B7B` | `#ADBFE0` | Hover/pressed state, small links on Mist (`#405D95`) |
+| **On-Primary Text (`--color-on-primary`)** | `#FFFFFF` | `#09152E` | Button text on primary fill |
+| **Focal Signal (`--color-accent`)** | `#2FA7C9` (Signal Cyan) | `#60B8D5` | Active 3D signal, progress indicator, single focal mark |
+| **On-Accent Text (`--color-on-accent`)** | `#1B2A4A` | `#09152E` | Text inside a cyan badge/fill (NEVER white!) |
+| **Success (`--color-success`)** | `#267B4C` (`#EBF9EF` soft) | `#8CB99B` | Correct answers, completed journeys, Easy tier |
+| **Warning (`--color-warning`)** | `#944D04` (`#FFF5EA` soft) | `#DDAB7D` | Misconception alerts, Hard tier, caution banners |
+| **Danger (`--color-danger`)** | `#B63B35` (`#FFF2F0` soft) | `#E19890` | Wrong options, Expert tier, error flows |
 
-  /* Ink Typography Hierarchy */
-  --text-primary: #1f1c18;
-  --text-secondary: #433e37;
-  --text-muted: #6e665c;
-  --text-dim: #8c8378;
-  --text-on-code: #f1ede6;
+### Non-Negotiable WCAG Contrast Rules
+1. **Signal Cyan (`#2FA7C9`) is NEVER text on white (`#FFFFFF`) and white text is NEVER placed on Signal Cyan** (`2.80:1` fails!). On light backgrounds, Signal Cyan is strictly for shapes, thin lines, progress bars, 3D active trails, and small icons; any text sitting on cyan MUST be **Core Navy (`#1B2A4A`)**. On Core Navy dark surfaces, Signal Cyan text passes AA (`5.07:1`).
+2. **Links and small text on Mist (`#E8EDF6`)** MUST use **Blue 600 (`#405D95`)** (not `#4D6FB0`, which only reaches `4.24:1` on Mist).
+3. **One accent per layout**: Use Signal Cyan sparingly like the cyan flag of the `1` in the Nawah One symbol — to highlight the single thing that matters most right now.
+4. **Zero AI Clichés**: No multi-color gradients, no neon `box-shadow` halos, no glassmorphism blur spam. Keep elevation crisp and flat-structured with `1px solid var(--color-border)`.
 
-  /* Authentic Academic Drafting Accents (Zero Neon) */
-  --accent-primary: #1d4ed8;
-  --accent-primary-strong: #1e40af;
-  --accent-primary-soft: rgba(29, 78, 216, 0.09);
-  --accent-primary-ink: #ffffff;
+---
 
-  /* Pillar / Layer Semantic Colors (Adapt semantic names to domain) */
-  --layer-1: #1d4ed8;
-  --layer-1-soft: rgba(29, 78, 216, 0.09);
-  --layer-2: #b45309;
-  --layer-2-soft: rgba(180, 83, 9, 0.1);
-  --layer-3: #15803d;
-  --layer-3-soft: rgba(21, 128, 61, 0.1);
-  --layer-4: #7c3aed;
-  --layer-4-soft: rgba(124, 58, 237, 0.09);
+## 2. Official Bundled Logo & Favicon Rules (`assets/nawah/`)
+Never redraw the open-ring `1` mark or retype `NAWAH ONE` / `نواة ون` in a font. Copy the needed SVGs directly from `assets/nawah/logo/` and `assets/nawah/favicon.svg`:
 
-  /* Status & Difficulty Badges */
-  --status-success: #15803d;
-  --status-success-soft: rgba(21, 128, 61, 0.1);
-  --status-warning: #b45309;
-  --status-warning-soft: rgba(180, 83, 9, 0.1);
-  --status-danger: #be123c;
-  --status-danger-soft: rgba(190, 18, 60, 0.09);
+| Placement | Light Theme File | Dark Theme File |
+| :--- | :--- | :--- |
+| **Arabic RTL Header (Default)** | `nawah-logo-horizontal-ar-primary.svg` | `nawah-logo-horizontal-ar-reverse.svg` |
+| **English LTR Header** | `nawah-logo-horizontal-primary.svg` | `nawah-logo-horizontal-reverse.svg` |
+| **PDF Certificate / Study Sheet / Cover** | `nawah-logo-bilingual-primary.svg` | `nawah-logo-bilingual-reverse.svg` |
+| **Compact / Square Slot** | `nawah-logo-stacked-primary.svg` | `nawah-symbol-reverse.svg` |
+| **Symbol >= 48 px** | `nawah-symbol-primary.svg` | `nawah-symbol-reverse.svg` |
+| **Small Icon (16–32 px)** | `nawah-symbol-small-primary.svg` | `nawah-symbol-small-reverse.svg` |
+| **Browser Favicon (`index.html`)** | `assets/nawah/favicon.svg` | same |
 
-  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+### Logo Non-Negotiables
+- **NEVER mirror the logo or symbol in RTL!** The ring opening always faces half-past-ten with the cyan flag pointing out. (In Arabic layouts, `nawah-logo-horizontal-ar-*` already places the unmirrored symbol on the right side of the Arabic wordmark.)
+- **Clear space**: Keep clear padding at least equal to the height of the cyan flag on all four sides.
+- **Minimum widths**: Horizontal logo `>= 96px`, bilingual logo `>= 120px`; below `32px` use `nawah-symbol-small-*`.
+- **Never** stretch, rotate, recolor, add drop shadows, or place the logo over busy backgrounds.
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --shadow-sm: 0 1px 2px rgba(31, 28, 24, 0.06);
-  --shadow-md: 0 4px 16px rgba(31, 28, 24, 0.06), 0 1px 3px rgba(31, 28, 24, 0.04);
-  --shadow-lg: 0 12px 32px rgba(31, 28, 24, 0.1);
+---
 
-  --topbar-height: 64px;
-  --sidebar-width: 296px;
-}
-
-[data-theme='dark'] {
-  --bg-canvas: #151412;
-  --bg-surface-1: #1d1b18;
-  --bg-surface-2: #25221e;
-  --bg-surface-3: #2f2b26;
-  --bg-elevated: #292621;
-  --bg-glass: rgba(21, 20, 18, 0.92);
-  --bg-code: #12110f;
-  --bg-story: #221f1a;
-
-  --border-subtle: rgba(235, 227, 213, 0.1);
-  --border-default: rgba(235, 227, 213, 0.17);
-  --border-strong: rgba(235, 227, 213, 0.3);
-
-  --text-primary: #f2eee6;
-  --text-secondary: #d4cdc0;
-  --text-muted: #a39b8e;
-  --text-dim: #7d7569;
-  --text-on-code: #ede8df;
-
-  --accent-primary: #60a5fa;
-  --accent-primary-strong: #3b82f6;
-  --accent-primary-soft: rgba(96, 165, 250, 0.14);
-  --accent-primary-ink: #0f172a;
-
-  --layer-1: #60a5fa;
-  --layer-1-soft: rgba(96, 165, 250, 0.14);
-  --layer-2: #f59e0b;
-  --layer-2-soft: rgba(245, 158, 11, 0.14);
-  --layer-3: #4ade80;
-  --layer-3-soft: rgba(74, 222, 128, 0.14);
-  --layer-4: #a78bfa;
-  --layer-4-soft: rgba(167, 139, 250, 0.14);
-
-  --status-success: #4ade80;
-  --status-success-soft: rgba(74, 222, 128, 0.14);
-  --status-warning: #fbbf24;
-  --status-warning-soft: rgba(251, 191, 36, 0.14);
-  --status-danger: #fb7185;
-  --status-danger-soft: rgba(251, 113, 133, 0.14);
-}
+## 3. Typography Rules (`assets/nawah/tokens/nawah-type.css`)
+Load Google Fonts in `index.html`:
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" />
 ```
+- **Web Arabic (`--font-ar`)**: `'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif` — **IMPORTANT LICENSE RULE**: Never self-host `Thmanyah Sans` on public websites; always use `IBM Plex Sans Arabic` on the web.
+- **English (`--font-en`)**: `'Inter Tight', 'Segoe UI', system-ui, sans-serif` (700/600 headings, 400/500 body).
+- **Code / Data / Numbers (`--font-mono`)**: `'IBM Plex Mono', ui-monospace, Consolas, monospace` with **Western digits (`0–9`)** in both Arabic and English.
+- **Arabic Sizing & Spacing**:
+  - Set Arabic ~10% larger than English (`18px` body vs `16px` EN, `line-height: 1.85` for body, `1.45` for headings).
+  - **NEVER letter-space Arabic** (`letter-spacing: 0 !important;` — tracking breaks Arabic letter joins).
+  - **NEVER use italics in Arabic** — emphasize with weight (`600`/`700`) or `Nawah Blue` (`#4D6FB0` on white / `#405D95` on Mist).
+  - Right-align Arabic (`text-align: right;`), never justify body text on screen, keep line lengths around `50–65` characters.
 
 ---
 
-## 3. Hard-Won RTL & Layout Reliability Checklist
-Every site built with this skill MUST enforce these exact CSS protections learned from live browser QA:
-1. **LTR Bidi Isolation inside RTL**: Always apply `direction: ltr; unicode-bidi: isolate;` to:
-   - `.metric-value`, `.step-counter`, `.exam-timer-pill`, HUD counters (`3 / 6`, `120 ms`, `4.2 V`, `85%`), code blocks, and wire/formula boxes. Otherwise browsers flip slashes, arrows, and units backward in RTL.
-2. **Prevent Wrapping Distortion in Comparison Headers**: Give side-by-side comparison card headers a consistent `min-height: 76px;` and set `white-space: nowrap;` on `.tag-chip` / `.diff-badge` pills so adjacent 3D viewports align horizontally on the exact same baseline.
-3. **Zero Nested Interactive Controls**: Never render `<button>` inside `<button>` (e.g., inside quiz choice cards or sidebar items).
-4. **Difficulty Tier Badges (`.diff-badge`)**:
-   - `.diff-easy` → Forest green soft background + green ink
-   - `.diff-medium` → Cobalt blue soft background + blue ink
-   - `.diff-hard` → Warm ochre soft background + ochre ink
-   - `.diff-expert` → Deep crimson soft background + crimson ink
-5. **Responsive Shell**: Sticky top navigation (`64px`), collapsible left/right course sidebar (`296px`) with progress bar, and clean single-column mobile fallback (`< 960px`).
+## 4. Mapping Course Layers & Quiz Difficulty Badges to Nawah Scales
+Use Nawah One's official 50–950 semantic scales from `nawah-tokens.css`:
+- **Pillar / Layer Badges**:
+  - Pillar 1: `--nawah-blue-600` (`#405D95`) on `--nawah-blue-50` (`#F1F6FE`)
+  - Pillar 2: `--nawah-cyan-700` (`#187290`) on `--nawah-cyan-50` (`#EFFAFF`) *(AA compliant dark cyan ink!)*
+  - Pillar 3: `--nawah-green-600` (`#267B4C`) on `--nawah-green-50` (`#EBF9EF`)
+  - Pillar 4: `--nawah-orange-700` (`#944D04`) on `--nawah-orange-50` (`#FFF5EA`)
+- **Difficulty Tier Badges (`.diff-badge`)**:
+  - `.diff-easy` → `--nawah-green-600` on `--nawah-green-50`
+  - `.diff-medium` → `--nawah-blue-600` on `--nawah-blue-50`
+  - `.diff-hard` → `--nawah-orange-700` on `--nawah-orange-50`
+  - `.diff-expert` → `--nawah-red-600` on `--nawah-red-50`
 
 ---
 
-## 4. Printable PDF Study Sheet & Certificate (`@media print`)
-Every platform MUST include a **Study Sheet & Certificate** page (`StudySheetAndCert.tsx`) with clean `@media print` CSS:
-- Hide `.topbar`, `.sidebar`, `.no-print`, buttons, and interactive filters during printing.
-- Reset `background: #ffffff; color: #111111;` and `box-shadow: none;` for crisp paper/PDF output.
-- Use `break-inside: avoid;` on cheat-sheet cards and `.certificate-frame`.
-- Certificate displays: Student Name (live editable input), Course Title, Completion Date, Lessons Completed, **Engineering/Academic Rank**, **Total XP**, **Best Mock Exam Score %**, and **4-Tier Difficulty Breakdown**.
+## 5. Hard-Won RTL & Layout Reliability Checklist
+1. **LTR Bidi Isolation inside RTL**: Always apply `direction: ltr; unicode-bidi: isolate;` to `.metric-value`, `.step-counter`, `.exam-timer-pill`, HUD counters (`3 / 6`, `120 ms`, `85%`), code blocks, and wire/formula boxes.
+2. **Comparison Header Alignment**: Give side-by-side comparison card headers `min-height: 76px;` and set `white-space: nowrap;` on `.tag-chip` / `.diff-badge` pills so adjacent 3D viewports align on the exact same baseline.
+3. **Zero Nested Interactive Controls**: Never render `<button>` inside `<button>` (e.g., never wrap interactive glossary triggers inside quiz choice buttons).
+4. **Printable PDF Study Sheet & Certificate (`@media print`)**:
+   - Hide `.topbar`, `.sidebar`, `.no-print`, buttons, and interactive filters during print.
+   - Reset `background: #ffffff; color: #1B2A4A; box-shadow: none;` and set `break-inside: avoid;` on cheat-sheet cards and `.certificate-frame`.
+   - Place `nawah-logo-bilingual-primary.svg` cleanly in the certificate header (with proper clear space) alongside Student Name, Course Title, Completion Date, Rank, Total XP, Best Mock Exam %, and 4-Tier Breakdown.

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 335.97 124" width="335.97" height="124">
+  <title>Nawah logo, Arabic horizontal (reverse)</title>
+  <path d="M260.4 20.25 A43.9 43.9 0 1 1 233.86 44.14" fill="none" stroke="#8FA8DA" stroke-width="12.2" stroke-linecap="round"/>
+  <path d="M278.85 37.61 V86.39" fill="none" stroke="#FFFFFF" stroke-width="12.2" stroke-linecap="round"/>
+  <path d="M261.77 48.59 L278.85 37.61" fill="none" stroke="#2FA7C9" stroke-width="12.2" stroke-linecap="round"/>
+  <g transform="translate(12 48.72) scale(0.3)">
+    <circle cx="336.5" cy="50" r="36.5" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/><circle cx="319.5" cy="-24" r="12.1" fill="#FFFFFF"/><circle cx="353.5" cy="-24" r="12.1" fill="#FFFFFF"/>
+    <path d="M429 100 V-37" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/>
+    <circle cx="512.5" cy="57.5" r="31.5" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/>
+    <path d="M544 57.5 L544 99 A40 40 0 0 1 504 139 L490.5 139" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/>
+    <path d="M544 89 L590 89 L590 20" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/>
+    <circle cx="588" cy="-25" r="13.75" fill="#8FA8DA"/>
+    <path d="M11 26 L11 79 A44 44 0 0 0 99 79 L99 26" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/>
+    <circle cx="182.5" cy="57.5" r="31.5" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/>
+    <path d="M214 57.5 L214 99 A40 40 0 0 1 174 139 L160.5 139" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="miter"/>
+    <circle cx="55" cy="32" r="13.75" fill="#8FA8DA"/>
+  </g>
+</svg>

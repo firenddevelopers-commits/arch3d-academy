@@ -75,9 +75,9 @@ Then delegate a focused **Browser Subagent** verification pass covering:
    - Practice filters + **Socratic Hint** toggle + **Domain Snippet** box + clicking a wrong option shows its tailored per-option explanation + Try Again works.
    - 4-Tier Difficulty Ladder cards open freely and filter cleanly.
    - Complete a full **Mock Exam** run (verify zero spoilers while running, then verify diagnostic score report + weak-topic links + review).
-5. **Study Sheet & Certificate + Copy Polish**:
-   - Confirm Certificate displays updated **Rank, XP, Best Exam %, and 4-tier badges**.
-   - Scan rendered text for **zero raw backticks** (`` ` ``), **zero duplicate prefixes**, **zero RTL bidi flipped counters**, and **zero nested `<button>` warnings**.
+5. **Study Sheet & Certificate + Nawah One Brand & Copy Audit**:
+   - Confirm Certificate displays `nawah-logo-bilingual-primary.svg` cleanly (unmirrored, generous clear space) alongside updated **Rank, XP, Best Exam %, and 4-tier badges**.
+   - Confirm the header displays the official Nawah One SVG logo (never redrawn or mirrored in RTL), the Nawah One `favicon.svg` loads with HTTP 200, **Signal Cyan** is never used as text on white or with white text, Arabic has zero letter-spacing/italics, and **zero raw backticks** (`` ` ``), **zero duplicate prefixes**, **zero RTL bidi flipped counters**, and **zero nested `<button>` warnings** exist.
 6. If ANY issue is found: fix it, re-run `npx tsc --noEmit && npm run test && npm run build && npm run build:single`, and re-verify before deployment.
 
 ---
