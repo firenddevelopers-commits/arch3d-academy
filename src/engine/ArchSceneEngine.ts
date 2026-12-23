@@ -107,49 +107,49 @@ export class ArchSceneEngine {
 
   private applyEnvironmentTheme(theme: ThemeMode) {
     this.clearGroup(this.envGroup)
-    const bgHex = theme === 'light' ? '#f2efe9' : '#181715'
+    const bgHex = theme === 'light' ? '#eef2f9' : '#09152e'
     this.scene.background = new THREE.Color(bgHex)
-    this.scene.fog = new THREE.FogExp2(bgHex, 0.018)
+    this.scene.fog = new THREE.FogExp2(bgHex, 0.016)
 
     if (theme === 'light') {
-      // Soft natural architectural studio lighting
-      const hemi = new THREE.HemisphereLight('#ffffff', '#d9d0c1', 1.25)
+      // Nawah One Mist studio lighting (cool, structured, quiet)
+      const hemi = new THREE.HemisphereLight('#ffffff', '#cfd7e6', 1.25)
       this.envGroup.add(hemi)
-      const key = new THREE.DirectionalLight('#fffbf2', 1.15)
+      const key = new THREE.DirectionalLight('#ffffff', 1.15)
       key.position.set(7, 14, 9)
       this.envGroup.add(key)
-      const fill = new THREE.DirectionalLight('#dbeafe', 0.55)
+      const fill = new THREE.DirectionalLight('#cfdaef', 0.6)
       fill.position.set(-8, 6, -6)
       this.envGroup.add(fill)
 
-      const grid = new THREE.GridHelper(28, 28, '#cfc6b6', '#e4ddd0')
+      const grid = new THREE.GridHelper(28, 28, '#bec4cd', '#d9e1ef')
       grid.position.y = -1.65
       ;(grid.material as THREE.Material).transparent = true
-      ;(grid.material as THREE.Material).opacity = 0.7
+      ;(grid.material as THREE.Material).opacity = 0.72
       this.envGroup.add(grid)
 
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(6.6, 6.66, 72),
-        new THREE.MeshBasicMaterial({ color: '#c4b9a6', transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: '#8ca4d0', transparent: true, opacity: 0.6, side: THREE.DoubleSide })
       )
       ring.rotation.x = -Math.PI / 2
       ring.position.y = -1.64
       this.envGroup.add(ring)
     } else {
-      // Calm warm dark studio (zero neon)
-      const hemi = new THREE.HemisphereLight('#e5ddd0', '#181715', 0.95)
+      // Nawah One Core Navy dark studio (#09152E)
+      const hemi = new THREE.HemisphereLight('#cfdaef', '#09152e', 0.95)
       this.envGroup.add(hemi)
-      const key = new THREE.DirectionalLight('#fff8eb', 1.2)
+      const key = new THREE.DirectionalLight('#ffffff', 1.15)
       key.position.set(6, 12, 8)
       this.envGroup.add(key)
-      const rim = new THREE.PointLight('#93c5fd', 1.4, 28)
+      const rim = new THREE.PointLight('#60b8d5', 1.3, 28)
       rim.position.set(-7, 5, -5)
       this.envGroup.add(rim)
 
-      const grid = new THREE.GridHelper(28, 28, '#3a342c', '#25211c')
+      const grid = new THREE.GridHelper(28, 28, '#1c2e52', '#12203e')
       grid.position.y = -1.65
       ;(grid.material as THREE.Material).transparent = true
-      ;(grid.material as THREE.Material).opacity = 0.6
+      ;(grid.material as THREE.Material).opacity = 0.68
       this.envGroup.add(grid)
     }
   }
@@ -186,7 +186,7 @@ export class ArchSceneEngine {
       this.archGroup.add(built.group)
     }
 
-    const baseEdgeColor = this.theme === 'light' ? '#b8ae9e' : '#4a443c'
+    const baseEdgeColor = this.theme === 'light' ? '#a4abb7' : '#273a62'
 
     for (const edgeDef of arch.edges) {
       const fromNode = this.builtNodes.get(edgeDef.from)
@@ -232,13 +232,13 @@ export class ArchSceneEngine {
       this.completedEdgeKeys.add(this.edgeKey(ps.from, ps.to))
     }
 
-    const baseEdgeColor = this.theme === 'light' ? '#b8ae9e' : '#4a443c'
-    const doneEdgeColor = this.theme === 'light' ? '#15803d' : '#4ade80'
+    const baseEdgeColor = this.theme === 'light' ? '#a4abb7' : '#273a62'
+    const doneEdgeColor = this.theme === 'light' ? '#2fa7c9' : '#60b8d5'
 
     for (const edge of this.builtEdges) {
       const isDone = this.completedEdgeKeys.has(this.edgeKey(edge.def.from, edge.def.to))
       edge.baseMaterial.color.set(isDone ? doneEdgeColor : baseEdgeColor)
-      edge.baseMaterial.opacity = isDone ? 0.72 : edge.def.dashed ? 0.42 : 0.58
+      edge.baseMaterial.opacity = isDone ? 0.85 : edge.def.dashed ? 0.42 : 0.6
     }
 
     for (const node of this.builtNodes.values()) {

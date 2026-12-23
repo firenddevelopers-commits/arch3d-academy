@@ -2,19 +2,31 @@ import * as THREE from 'three'
 import type { Node3DDef, PacketVisual, ThemeMode } from '../data/types'
 import { createNodeLabelSprite } from './labelSprites'
 
-/** Map legacy bright neon colors into tasteful academic studio colors in light mode */
+/** Map legacy bright neon colors into Nawah One studio colors */
 function adaptStudioColor(hex: string, theme: ThemeMode): string {
-  if (theme === 'dark') return hex
-  const map: Record<string, string> = {
-    '#38bdf8': '#1d4ed8',
-    '#0ea5e9': '#0369a1',
-    '#10b981': '#15803d',
-    '#f59e0b': '#b45309',
-    '#6366f1': '#4338ca',
-    '#818cf8': '#4f46e5',
-    '#64748b': '#475569',
+  const lower = hex.toLowerCase()
+  if (theme === 'dark') {
+    const darkMap: Record<string, string> = {
+      '#38bdf8': '#60b8d5',
+      '#0ea5e9': '#60b8d5',
+      '#10b981': '#8cb99b',
+      '#f59e0b': '#ddab7d',
+      '#6366f1': '#8ca4d0',
+      '#818cf8': '#adbfe0',
+      '#64748b': '#a4abb7',
+    }
+    return darkMap[lower] ?? hex
   }
-  return map[hex.toLowerCase()] ?? hex
+  const lightMap: Record<string, string> = {
+    '#38bdf8': '#4d6fb0',
+    '#0ea5e9': '#187290',
+    '#10b981': '#267b4c',
+    '#f59e0b': '#944d04',
+    '#6366f1': '#405d95',
+    '#818cf8': '#4d6fb0',
+    '#64748b': '#5b6577',
+  }
+  return lightMap[lower] ?? hex
 }
 
 function addEdgeHighlight(mesh: THREE.Mesh, color: THREE.Color, opacity = 0.45) {
@@ -46,10 +58,10 @@ export function buildArchNode3D(def: Node3DDef, theme: ThemeMode = 'light'): Bui
   const colorHex = adaptStudioColor(def.color, theme)
   const accent = new THREE.Color(colorHex)
 
-  // Matte architectural ceramic / studio aluminum materials
+  // Matte architectural ceramic / Nawah Navy studio materials
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(theme === 'light' ? '#ffffff' : '#2b2722'),
-    metalness: theme === 'light' ? 0.08 : 0.35,
+    color: new THREE.Color(theme === 'light' ? '#ffffff' : '#12203e'),
+    metalness: theme === 'light' ? 0.08 : 0.3,
     roughness: theme === 'light' ? 0.48 : 0.38,
     emissive: theme === 'light' ? accent.clone().multiplyScalar(0.04) : accent.clone().multiplyScalar(0.12),
   })
@@ -57,7 +69,7 @@ export function buildArchNode3D(def: Node3DDef, theme: ThemeMode = 'light'): Bui
   const accentMat = new THREE.MeshStandardMaterial({
     color: accent,
     emissive: accent,
-    emissiveIntensity: theme === 'light' ? 0.14 : 0.36,
+    emissiveIntensity: theme === 'light' ? 0.14 : 0.34,
     metalness: 0.18,
     roughness: 0.35,
     transparent: true,
@@ -102,9 +114,9 @@ export function buildArchNode3D(def: Node3DDef, theme: ThemeMode = 'light'): Bui
       const cage = new THREE.Mesh(
         new THREE.BoxGeometry(1.12, 1.12, 1.12),
         new THREE.MeshStandardMaterial({
-          color: theme === 'light' ? '#f7f4ee' : '#26231f',
+          color: theme === 'light' ? '#f1f6fe' : '#1b2a4a',
           transparent: true,
-          opacity: theme === 'light' ? 0.58 : 0.48,
+          opacity: theme === 'light' ? 0.62 : 0.52,
           metalness: 0.1,
           roughness: 0.4,
         })
@@ -221,12 +233,12 @@ export function buildArchNode3D(def: Node3DDef, theme: ThemeMode = 'light'): Bui
     obj.userData.nodeId = def.id
   }
 
-  // Selection ring
+  // Selection ring (Nawah Blue)
   const selRadius = isRing ? (def.ringRadius ?? 1.4) + 0.22 : 1.05
   const selectionRing = new THREE.Mesh(
     new THREE.RingGeometry(selRadius - 0.09, selRadius, 40),
     new THREE.MeshBasicMaterial({
-      color: theme === 'light' ? '#1d4ed8' : '#60a5fa',
+      color: theme === 'light' ? '#4d6fb0' : '#8ca4d0',
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -236,11 +248,11 @@ export function buildArchNode3D(def: Node3DDef, theme: ThemeMode = 'light'): Bui
   selectionRing.position.y = isRing ? 0.04 : -0.78
   group.add(selectionRing)
 
-  // Arrival pulse ring (highlights destination node when packet lands)
+  // Arrival pulse ring (Nawah Signal Cyan — highlights destination node when packet lands)
   const arrivalRing = new THREE.Mesh(
     new THREE.RingGeometry(selRadius - 0.14, selRadius + 0.05, 40),
     new THREE.MeshBasicMaterial({
-      color: theme === 'light' ? '#15803d' : '#4ade80',
+      color: theme === 'light' ? '#2fa7c9' : '#60b8d5',
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -285,82 +297,82 @@ export function buildPacketMesh(
   theme: ThemeMode = 'light'
 ): { group: THREE.Group; colorHex: string } {
   const group = new THREE.Group()
-  let colorHex = theme === 'light' ? '#1d4ed8' : '#60a5fa'
+  let colorHex = theme === 'light' ? '#2fa7c9' : '#60b8d5'
   let mesh: THREE.Mesh
 
   switch (visual) {
     case 'binary': {
-      colorHex = theme === 'light' ? '#15803d' : '#4ade80'
+      colorHex = theme === 'light' ? '#267b4c' : '#8cb99b'
       mesh = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.25, 0),
         new THREE.MeshStandardMaterial({
           color: colorHex,
           emissive: colorHex,
-          emissiveIntensity: theme === 'light' ? 0.25 : 0.75,
-          roughness: 0.25,
+          emissiveIntensity: theme === 'light' ? 0.22 : 0.6,
+          roughness: 0.28,
         })
       )
       break
     }
     case 'error': {
-      colorHex = theme === 'light' ? '#be123c' : '#fb7185'
+      colorHex = theme === 'light' ? '#b63b35' : '#e19890'
       mesh = new THREE.Mesh(
         new THREE.TetrahedronGeometry(0.32, 0),
         new THREE.MeshStandardMaterial({
           color: colorHex,
           emissive: colorHex,
-          emissiveIntensity: theme === 'light' ? 0.3 : 0.85,
-          roughness: 0.25,
+          emissiveIntensity: theme === 'light' ? 0.28 : 0.7,
+          roughness: 0.28,
         })
       )
       break
     }
     case 'event': {
-      colorHex = theme === 'light' ? '#b45309' : '#f59e0b'
+      colorHex = theme === 'light' ? '#c37a38' : '#ddab7d'
       mesh = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.26, 0),
         new THREE.MeshStandardMaterial({
           color: colorHex,
           emissive: colorHex,
-          emissiveIntensity: theme === 'light' ? 0.25 : 0.75,
+          emissiveIntensity: theme === 'light' ? 0.22 : 0.6,
         })
       )
       break
     }
     case 'stream': {
-      colorHex = theme === 'light' ? '#0369a1' : '#38bdf8'
+      colorHex = theme === 'light' ? '#2fa7c9' : '#60b8d5'
       mesh = new THREE.Mesh(
         new THREE.SphereGeometry(0.23, 16, 16),
         new THREE.MeshStandardMaterial({
           color: colorHex,
           emissive: colorHex,
-          emissiveIntensity: theme === 'light' ? 0.25 : 0.75,
+          emissiveIntensity: theme === 'light' ? 0.24 : 0.65,
         })
       )
       break
     }
     case 'state': {
-      colorHex = theme === 'light' ? '#4338ca' : '#818cf8'
+      colorHex = theme === 'light' ? '#4d6fb0' : '#8ca4d0'
       mesh = new THREE.Mesh(
         new THREE.SphereGeometry(0.24, 16, 16),
         new THREE.MeshStandardMaterial({
           color: colorHex,
           emissive: colorHex,
-          emissiveIntensity: theme === 'light' ? 0.25 : 0.75,
+          emissiveIntensity: theme === 'light' ? 0.22 : 0.65,
         })
       )
       break
     }
     case 'json':
     default: {
-      colorHex = theme === 'light' ? '#1d4ed8' : '#60a5fa'
+      colorHex = theme === 'light' ? '#2fa7c9' : '#60b8d5'
       mesh = new THREE.Mesh(
         new THREE.BoxGeometry(0.36, 0.36, 0.36),
         new THREE.MeshStandardMaterial({
           color: colorHex,
           emissive: colorHex,
-          emissiveIntensity: theme === 'light' ? 0.22 : 0.7,
-          roughness: 0.25,
+          emissiveIntensity: theme === 'light' ? 0.22 : 0.62,
+          roughness: 0.28,
         })
       )
       addEdgeHighlight(mesh, new THREE.Color('#ffffff'), 0.7)

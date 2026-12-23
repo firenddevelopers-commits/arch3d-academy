@@ -12,12 +12,18 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 1.85;
+  letter-spacing: 0 !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+:lang(ar) :is(h1, h2, h3, h4) {
+  line-height: 1.45;
+  letter-spacing: 0 !important;
 }
 
 button,
@@ -83,7 +89,7 @@ pre,
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -99,34 +105,42 @@ pre,
   color: var(--text-primary);
 }
 
-.brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--accent-primary);
-  display: flex;
+.nawah-brand-lockup {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  color: var(--accent-primary-ink);
-  font-weight: 700;
-  box-shadow: var(--shadow-sm);
+  padding: 4px 2px;
+  flex-shrink: 0;
+}
+
+.nawah-header-logo {
+  display: block;
+  height: 34px;
+  width: auto;
+  min-width: 96px;
+  object-fit: contain;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-default);
   flex-shrink: 0;
 }
 
 .brand-titles {
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .brand-name {
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .brand-sub {
-  font-size: 0.72rem;
+  font-size: 0.73rem;
   color: var(--text-muted);
 }
 
@@ -717,13 +731,13 @@ pre,
   position: relative;
   width: 100%;
   height: 430px;
-  background: #f2efe9;
+  background: #eef2f9;
   overflow: hidden;
   cursor: grab;
 }
 
 [data-theme='dark'] .viewport-container {
-  background: #181715;
+  background: #09152e;
 }
 
 .viewport-container:active {
@@ -1082,7 +1096,7 @@ pre,
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.71rem;
   font-family: var(--font-mono);
-  color: #b8b0a4;
+  color: #a4abb7;
   direction: ltr;
 }
 
@@ -1283,7 +1297,7 @@ pre,
   justify-content: space-between;
   gap: 10px;
   padding: 8px 12px;
-  background: #282521;
+  background: #12203e;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-wrap: wrap;
 }
@@ -1299,7 +1313,7 @@ pre,
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
-  color: #b4aba0;
+  color: #a4abb7;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 500;
@@ -1310,9 +1324,9 @@ pre,
 }
 
 .code-lang-btn.active {
-  background: #3a352f;
+  background: #1b2a4a;
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(140, 164, 208, 0.35);
 }
 
 .code-explanation-strip {
@@ -1320,7 +1334,7 @@ pre,
   background: rgba(255, 255, 255, 0.04);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.85rem;
-  color: #e2dcd2;
+  color: #cfdaef;
 }
 
 .code-pre-wrap {
@@ -1341,16 +1355,16 @@ pre,
 .code-line-num {
   width: 28px;
   text-align: right;
-  color: #777066;
+  color: #5b6577;
   user-select: none;
   flex-shrink: 0;
 }
 
-.tok-kw { color: #93c5fd; font-weight: 500; }
-.tok-str { color: #86efac; }
-.tok-num { color: #fcd34d; }
-.tok-cmt { color: #8c857b; font-style: italic; }
-.tok-type { color: #fdba74; }
+.tok-kw { color: #8ca4d0; font-weight: 500; }
+.tok-str { color: #8cb99b; }
+.tok-num { color: #60b8d5; }
+.tok-cmt { color: #737c8c; font-style: italic; }
+.tok-type { color: #ddab7d; }
 
 /* ==================== 3D COMPARISON ARENA ==================== */
 .arena-header {
@@ -1557,13 +1571,38 @@ pre,
   padding: 36px 32px;
   text-align: center;
   position: relative;
-  box-shadow: var(--shadow-md);
 }
 
 .certificate-inner {
   border: 1px dashed var(--border-default);
   border-radius: var(--radius-lg);
   padding: 28px 24px;
+}
+
+.cert-logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0 14px;
+}
+
+.cert-logo-img {
+  height: 52px;
+  width: auto;
+  min-width: 150px;
+  object-fit: contain;
+}
+
+.cert-logo-dark {
+  display: none;
+}
+
+[data-theme='dark'] .cert-logo-light {
+  display: none;
+}
+
+[data-theme='dark'] .cert-logo-dark {
+  display: block;
 }
 
 /* ==================== PRINT STYLES (UNIVERSITY PDF CHEAT SHEET & CERT) ==================== */
@@ -1576,7 +1615,15 @@ pre,
 
   body {
     background: #ffffff !important;
-    color: #111111 !important;
+    color: #1b2a4a !important;
+  }
+
+  .cert-logo-light {
+    display: block !important;
+  }
+
+  .cert-logo-dark {
+    display: none !important;
   }
 
   .main-content {
@@ -1700,7 +1747,7 @@ pre,
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: #b8b0a4;
+  color: #a4abb7;
   direction: ltr;
 }
 
@@ -1722,7 +1769,7 @@ pre,
   padding: 11px 14px;
   border-radius: var(--radius-md);
   background: var(--status-warning-soft);
-  border: 1px solid rgba(180, 83, 9, 0.25);
+  border: 1px solid var(--border-default);
   font-size: 0.86rem;
   color: var(--text-primary);
   display: flex;

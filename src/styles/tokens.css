@@ -1,113 +1,165 @@
-/* ==================== LIGHT WARM EDITORIAL THEME (DEFAULT) ==================== */
+/* ==================== NAWAH ONE · نواة ون DESIGN TOKENS (LIGHT DEFAULT) ==================== */
+/* Official palette: Core Navy #1B2A4A · Nawah Blue #4D6FB0 · Signal Cyan #2FA7C9 · Mist #E8EDF6 · Slate #5B6577 */
 :root,
 [data-theme='light'] {
-  /* Warm Paper & Ink Surfaces */
-  --bg-canvas: #faf7f2;
+  /* Nawah One Official Colour Scales */
+  --nawah-blue-50: #f1f6fe;
+  --nawah-blue-100: #cfdaef;
+  --nawah-blue-200: #adbfe0;
+  --nawah-blue-300: #8ca4d0;
+  --nawah-blue-400: #6c89c0;
+  --nawah-blue-500: #4d6fb0;
+  --nawah-blue-600: #405d95;
+  --nawah-blue-700: #334b7b;
+  --nawah-blue-800: #273a62;
+  --nawah-blue-900: #1b2a4a;
+  --nawah-blue-950: #09152e;
+
+  --nawah-cyan-50: #effaff;
+  --nawah-cyan-100: #c9eaf8;
+  --nawah-cyan-300: #85c9e1;
+  --nawah-cyan-400: #60b8d5;
+  --nawah-cyan-500: #2fa7c9;
+  --nawah-cyan-700: #187290;
+
+  --nawah-neutral-50: #f5f7fb;
+  --nawah-neutral-100: #d9dde4;
+  --nawah-neutral-200: #bec4cd;
+  --nawah-neutral-300: #a4abb7;
+  --nawah-neutral-600: #5b6577;
+
+  --nawah-green-50: #ebf9ef;
+  --nawah-green-300: #8cb99b;
+  --nawah-green-600: #267b4c;
+
+  --nawah-red-50: #fff2f0;
+  --nawah-red-300: #e19890;
+  --nawah-red-600: #b63b35;
+
+  --nawah-orange-50: #fff5ea;
+  --nawah-orange-300: #ddab7d;
+  --nawah-orange-700: #944d04;
+
+  /* Nawah One Semantic Surfaces (Cool, Structured, Quiet) */
+  --bg-canvas: #ffffff;
   --bg-surface-1: #ffffff;
-  --bg-surface-2: #f4efe6;
-  --bg-surface-3: #ebe4d8;
+  --bg-surface-2: #e8edf6; /* Mist */
+  --bg-surface-3: #f1f6fe; /* Blue 50 */
   --bg-elevated: #ffffff;
-  --bg-glass: rgba(250, 247, 242, 0.92);
-  --bg-code: #1f1d1a;
-  --bg-story: #fdfaf3;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --bg-code: #09152e; /* Blue 950 */
+  --bg-story: #f1f6fe;
 
-  /* Warm Stone Borders */
-  --border-subtle: #e7e0d4;
-  --border-default: #d8cfc0;
-  --border-strong: #bfb3a0;
+  /* Crisp Structural Borders */
+  --border-subtle: #d9dde4;
+  --border-default: #bec4cd;
+  --border-strong: #8ca4d0;
 
-  /* Ink Typography Hierarchy */
-  --text-primary: #1f1c18;
-  --text-secondary: #433e37;
-  --text-muted: #6e665c;
-  --text-dim: #8c8378;
-  --text-on-code: #f1ede6;
+  /* Typography Ink Hierarchy (Core Navy + Slate) */
+  --text-primary: #1b2a4a; /* Core Navy */
+  --text-secondary: #334b7b; /* Blue 700 */
+  --text-muted: #5b6577; /* Slate */
+  --text-dim: #737c8c;
+  --text-on-code: #eceff6;
 
-  /* Authentic Academic Drafting Accents (Zero Neon) */
-  --accent-primary: #1d4ed8;
-  --accent-primary-strong: #1e40af;
-  --accent-primary-soft: rgba(29, 78, 216, 0.09);
+  /* Brand Actions & Single Focal Signal */
+  --accent-primary: #4d6fb0; /* Nawah Blue */
+  --accent-primary-strong: #334b7b;
+  --accent-link-on-mist: #405d95; /* Blue 600: AA on Mist #E8EDF6 */
+  --accent-primary-soft: #f1f6fe;
   --accent-primary-ink: #ffffff;
 
-  --layer-ui: #1d4ed8;
-  --layer-ui-soft: rgba(29, 78, 216, 0.09);
+  /* Signal Cyan — shapes, progress bars, active lines ONLY on light surfaces (never cyan text on white!) */
+  --signal-cyan: #2fa7c9;
+  --signal-cyan-ink: #1b2a4a;
 
-  --layer-api: #b45309;
-  --layer-api-soft: rgba(180, 83, 9, 0.1);
+  /* Layer Semantic Accents (WCAG AA on light & Mist surfaces) */
+  --layer-ui: #405d95;
+  --layer-ui-soft: #f1f6fe;
 
-  --layer-system: #15803d;
-  --layer-system-soft: rgba(21, 128, 61, 0.1);
+  --layer-api: #187290; /* Cyan 700 — AA text compliant */
+  --layer-api-soft: #effaff;
 
-  --status-success: #15803d;
-  --status-success-soft: rgba(21, 128, 61, 0.1);
-  --status-warning: #b45309;
-  --status-warning-soft: rgba(180, 83, 9, 0.1);
-  --status-danger: #be123c;
-  --status-danger-soft: rgba(190, 18, 60, 0.09);
+  --layer-system: #267b4c; /* Nawah Green 600 */
+  --layer-system-soft: #ebf9ef;
 
-  /* Typography */
-  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Status Roles */
+  --status-success: #267b4c;
+  --status-success-soft: #ebf9ef;
+  --status-warning: #944d04;
+  --status-warning-soft: #fff5ea;
+  --status-danger: #b63b35;
+  --status-danger-soft: #fff2f0;
 
-  /* Soft Paper Shadows */
+  /* Typography (IBM Plex Sans Arabic for web AR; Inter Tight for EN; IBM Plex Mono for data/code) */
+  --font-en: 'Inter Tight', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Arabic', 'Inter Tight', 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  /* Engineered Flat Geometry (Zero heavy drop shadows, zero gradients) */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --shadow-sm: 0 1px 2px rgba(31, 28, 24, 0.06);
-  --shadow-md: 0 4px 16px rgba(31, 28, 24, 0.06), 0 1px 3px rgba(31, 28, 24, 0.04);
-  --shadow-lg: 0 12px 32px rgba(31, 28, 24, 0.1);
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
   /* Layout */
-  --topbar-height: 64px;
+  --topbar-height: 68px;
   --sidebar-width: 296px;
-  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-fast: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* ==================== CALM WARM DARK THEME (OPTIONAL) ==================== */
+/* ==================== NAWAH ONE DARK MODE (CORE NAVY #09152E) ==================== */
 [data-theme='dark'] {
-  --bg-canvas: #151412;
-  --bg-surface-1: #1d1b18;
-  --bg-surface-2: #25221e;
-  --bg-surface-3: #2f2b26;
-  --bg-elevated: #292621;
-  --bg-glass: rgba(21, 20, 18, 0.92);
-  --bg-code: #12110f;
-  --bg-story: #221f1a;
+  --bg-canvas: #09152e;
+  --bg-surface-1: #12203e;
+  --bg-surface-2: #1b2a4a;
+  --bg-surface-3: #273a62;
+  --bg-elevated: #1b2a4a;
+  --bg-glass: rgba(9, 21, 46, 0.94);
+  --bg-code: #060e20;
+  --bg-story: #12203e;
 
-  --border-subtle: rgba(235, 227, 213, 0.1);
-  --border-default: rgba(235, 227, 213, 0.17);
-  --border-strong: rgba(235, 227, 213, 0.3);
+  --border-subtle: #1c2e52;
+  --border-default: #273a62;
+  --border-strong: #4d6fb0;
 
-  --text-primary: #f2eee6;
-  --text-secondary: #d4cdc0;
-  --text-muted: #a39b8e;
-  --text-dim: #7d7569;
-  --text-on-code: #ede8df;
+  --text-primary: #eceff6;
+  --text-secondary: #cfdaef;
+  --text-muted: #a4abb7;
+  --text-dim: #737c8c;
+  --text-on-code: #eceff6;
 
-  --accent-primary: #60a5fa;
-  --accent-primary-strong: #3b82f6;
-  --accent-primary-soft: rgba(96, 165, 250, 0.14);
-  --accent-primary-ink: #0f172a;
+  --accent-primary: #8ca4d0; /* Blue 300: 7.2:1 AAA on #09152E */
+  --accent-primary-strong: #adbfe0;
+  --accent-link-on-mist: #8ca4d0;
+  --accent-primary-soft: rgba(140, 164, 208, 0.14);
+  --accent-primary-ink: #09152e;
 
-  --layer-ui: #60a5fa;
-  --layer-ui-soft: rgba(96, 165, 250, 0.14);
+  --signal-cyan: #60b8d5;
+  --signal-cyan-ink: #09152e;
 
-  --layer-api: #f59e0b;
-  --layer-api-soft: rgba(245, 158, 11, 0.14);
+  --layer-ui: #8ca4d0;
+  --layer-ui-soft: rgba(140, 164, 208, 0.14);
 
-  --layer-system: #4ade80;
-  --layer-system-soft: rgba(74, 222, 128, 0.14);
+  --layer-api: #60b8d5; /* AA on Core Navy */
+  --layer-api-soft: rgba(96, 184, 213, 0.14);
 
-  --status-success: #4ade80;
-  --status-success-soft: rgba(74, 222, 128, 0.14);
-  --status-warning: #fbbf24;
-  --status-warning-soft: rgba(251, 191, 36, 0.14);
-  --status-danger: #fb7185;
-  --status-danger-soft: rgba(251, 113, 133, 0.14);
+  --layer-system: #8cb99b;
+  --layer-system-soft: rgba(140, 185, 155, 0.14);
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.34);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.48);
+  --status-success: #8cb99b;
+  --status-success-soft: rgba(140, 185, 155, 0.14);
+  --status-warning: #ddab7d;
+  --status-warning-soft: rgba(221, 171, 125, 0.14);
+  --status-danger: #e19890;
+  --status-danger-soft: rgba(225, 152, 144, 0.14);
+
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  color-scheme: dark;
 }

@@ -1,5 +1,7 @@
-import { Award, BookMarked, Printer } from 'lucide-react'
+import { BookMarked, Printer } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import nawahBilingualPrimary from '../assets/nawah/nawah-logo-bilingual-primary.svg'
+import nawahBilingualReverse from '../assets/nawah/nawah-logo-bilingual-reverse.svg'
 import { ALL_ARCHITECTURES, LAYER_META } from '../data'
 import { PEDAGOGY_BY_ARCH_ID } from '../data/pedagogyContent'
 import { ALL_QUIZZES, computeXpSummary, DIFFICULTY_META, DIFFICULTY_ORDER } from '../data/quizzes'
@@ -139,19 +141,27 @@ export function StudySheetAndCert({ progress, onOpenLesson }: StudySheetAndCertP
 
       <div className="certificate-frame">
         <div className="certificate-inner">
+          <div className="cert-logo-wrap">
+            <img
+              src={nawahBilingualPrimary}
+              alt="Nawah One · نواة ون"
+              className="cert-logo-img cert-logo-light"
+            />
+            <img
+              src={nawahBilingualReverse}
+              alt="Nawah One · نواة ون"
+              className="cert-logo-img cert-logo-dark"
+            />
+          </div>
           <div
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              color: 'var(--accent-primary)',
+              fontWeight: 700,
+              fontSize: '0.9rem',
+              color: 'var(--text-muted)',
               marginBottom: 8,
             }}
           >
-            <Award size={26} />
-            <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-              مختبر المعماريات 3D — Arch3D Lab
-            </span>
+            مختبر المعماريات 3D — Arch3D Lab
           </div>
           <h2 style={{ margin: '6px 0 10px', fontSize: '1.65rem' }}>
             شهادة إتمام وإتقان معماريات البرمجة

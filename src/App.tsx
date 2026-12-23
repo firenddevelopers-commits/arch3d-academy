@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Box,
   CheckCircle2,
   Compass,
   FileText,
@@ -13,6 +12,8 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import nawahLogoArPrimary from './assets/nawah/nawah-logo-horizontal-ar-primary.svg'
+import nawahLogoArReverse from './assets/nawah/nawah-logo-horizontal-ar-reverse.svg'
 import { ComparisonArena3D } from './components/ComparisonArena3D'
 import { DecisionWizard } from './components/DecisionWizard'
 import { FoundationsLesson } from './components/FoundationsLesson'
@@ -127,9 +128,14 @@ export function App() {
           >
             {mobileSidebarOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-          <div className="brand-mark" aria-hidden="true">
-            <Box size={19} />
+          <div className="nawah-brand-lockup">
+            <img
+              src={theme === 'light' ? nawahLogoArPrimary : nawahLogoArReverse}
+              alt="نواة ون — Nawah One"
+              className="nawah-header-logo"
+            />
           </div>
+          <span className="brand-divider" aria-hidden="true" />
           <div className="brand-titles">
             <span className="brand-name">مختبر المعماريات 3D</span>
             <span className="brand-sub">Arch3D Lab · دليل جامعي تفاعلي</span>
@@ -189,7 +195,7 @@ export function App() {
             type="button"
             className="btn btn-icon"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-            title={theme === 'light' ? 'التبديل للوضع الليلي الهادئ' : 'التبديل للوضع النهاري الورقي'}
+            title={theme === 'light' ? 'التبديل للوضع الليلي (Core Navy)' : 'التبديل للوضع النهاري'}
             aria-label="تبديل المظهر"
             id="theme-toggle-btn"
           >
